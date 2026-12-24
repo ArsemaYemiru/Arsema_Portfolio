@@ -1,0 +1,150 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  runtime             = "nodejs"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// The single portfolio owner who signs in to the admin dashboard.
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  sessions     Session[]
+}
+
+/// Server-side sessions for @nestjs/authentication's SessionCookieProvider.
+model Session {
+  id           String    @id
+  userId       String
+  user         AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime
+  expiresAt    DateTime
+  lastActiveAt DateTime
+  mfa          Json?
+  metadata     Json?
+  extra        Json?
+
+  @@index([userId])
+}
+
+enum RepoStatus {
+  DRAFT
+  PUBLISHED
+  HIDDEN
+}
+
+/// A public GitHub repository, synced from the GitHub API.
+model GithubRepo {
+  id          String     @id @default(cuid())
+  githubId    Int        @unique
+  name        String
+  fullName    String
+  description String?
+  htmlUrl     String
+  homepage    String?
+  language    String?
+  topics      String[]
+  stars       Int        @default(0)
+  forks       Int        @default(0)
+  fork        Boolean    @default(false)
+  archived    Boolean    @default(false)
+  pushedAt    DateTime?
+  createdAtGh DateTime
+  /// Set when the sync first sees the repo, cleared once the admin has seen it.
+  isNew       Boolean    @default(true)
+  /// Gone from GitHub (deleted, renamed away or made private) at the last sync.
+  missing     Boolean    @default(false)
+  status      RepoStatus @default(DRAFT)
+
+  // Display overrides set in the dashboard
+  title     String?
+  summary   String?
+  tags      String[]
+  featured  Boolean @default(false)
+  sortOrder Int     @default(0)
+
+  syncedAt  DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+}
+
+/// A message sent through the contact form.
+model Message {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  body      String
+  read      Boolean  @default(false)
+  archived  Boolean  @default(false)
+  emailSent Boolean  @default(false)
+  ipHash    String?
+  createdAt DateTime @default(now())
+
+  @@index([archived, read])
+  @@index([createdAt])
+}
+
+/// An uploaded CV. At most one is published at a time.
+model Cv {
+  id         String   @id @default(cuid())
+  label      String
+  fileName   String
+  mimeType   String
+  size       Int
+  data       Bytes
+  published  Boolean  @default(false)
+  uploadedAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([published])
+}
+
+model Experience {
+  id           String   @id @default(cuid())
+  organization String
+  role         String
+  engagement   String?
+  period       String
+  current      Boolean  @default(false)
+  highlights   String[]
+  stack        String[]
+  sortOrder    Int      @default(0)
+  visible      Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+/// Editable site text, one JSON value per key (e.g. "hero", "summary").
+model SiteContent {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+/// Small key/value store for internal state (e.g. the last GitHub sync).
+model AppState {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+/// The optional portrait shown in the hero (one row at most, id "portrait").
+model Portrait {
+  id        String   @id @default("portrait")
+  mimeType  String
+  size      Int
+  data      Bytes
+  alt       String   @default("Portrait of Arsema Yemiru")
+  updatedAt DateTime @updatedAt
+}

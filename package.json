@@ -1,0 +1,14 @@
+{
+  "name": "arsema-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --parallel --filter @arsema/web --filter @arsema/api dev",
+    "dev:web": "pnpm --filter @arsema/web dev",
+    "dev:api": "pnpm --filter @arsema/api start:dev",
+    "build": "pnpm --recursive build",
+    "db:generate": "pnpm --filter @arsema/api db:generate",
+    "db:migrate": "pnpm --filter @arsema/api db:migrate",
+    "db:studio": "pnpm --filter @arsema/api db:studio"
+  }
+}
