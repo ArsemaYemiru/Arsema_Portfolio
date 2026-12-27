@@ -5,6 +5,7 @@ import { contact, navItems } from "@/data/site";
 import { cn, copyToClipboard, scrollToId } from "@/lib/utils";
 import { useMagnetic } from "@/lib/motion";
 import { useToast } from "@/components/ui/toast";
+import { Logo } from "@/components/ui/logo";
 import { CloseIcon, GithubIcon, MailIcon, MenuIcon } from "@/components/ui/icons";
 
 export function SiteHeader() {
@@ -95,9 +96,7 @@ export function SiteHeader() {
     >
       <div className="mx-auto flex h-[68px] w-full max-w-[1240px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-10">
         <a href="#top" onClick={(e) => go(e, "top")} className="flex items-center gap-3" aria-label="Arsema Yemiru, back to top">
-          <span className="grid size-9 place-items-center rounded-[10px] border border-amber/30 bg-amber/[0.06] font-display text-[0.8rem] font-bold tracking-wide text-amber">
-            AY
-          </span>
+          <Logo />
           <span className="font-display text-[0.95rem] font-semibold tracking-tight">Arsema Yemiru</span>
         </a>
 

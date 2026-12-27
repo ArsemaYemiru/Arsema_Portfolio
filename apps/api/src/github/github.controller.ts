@@ -1,9 +1,9 @@
-import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { Public } from '@nestjs/authentication';
 import { SkipThrottle } from '@nestjs/throttler';
 import { z } from 'zod';
 import { GithubService } from './github.service.js';
-import { listReposSchema, updateRepoSchema, type UpdateRepo } from './github.schemas.js';
+import { createProjectSchema, listReposSchema, updateRepoSchema, type CreateProject, type UpdateRepo } from './github.schemas.js';
 
 const id = z.string().min(1).max(64);
 
@@ -30,6 +30,12 @@ export class GithubController {
     return this.github.listForAdmin(query.status);
   }
 
+  /** Adds a project by hand, for work that has no public repository. */
+  @Post('admin/repos')
+  create(@Body({ schema: createProjectSchema }) body: CreateProject) {
+    return this.github.createManual(body);
+  }
+
   @Post('admin/repos/sync')
   @HttpCode(200)
   sync() {
@@ -45,5 +51,11 @@ export class GithubController {
   @Patch('admin/repos/:id')
   update(@Param('id', { schema: id }) repoId: string, @Body({ schema: updateRepoSchema }) body: UpdateRepo) {
     return this.github.update(repoId, body);
+  }
+
+  @Delete('admin/repos/:id')
+  @HttpCode(204)
+  remove(@Param('id', { schema: id }) repoId: string) {
+    return this.github.removeManual(repoId);
   }
 }

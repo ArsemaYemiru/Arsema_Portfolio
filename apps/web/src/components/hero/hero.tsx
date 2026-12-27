@@ -42,7 +42,7 @@ export function Hero({ hero, cv, aside }: { hero: HeroContent; cv: PublishedCv; 
           </div>
 
           <h1 id="hero-title" className="mt-8 font-display text-[min(12vw,5.6rem)] leading-[0.86] font-extrabold tracking-[-0.035em] lg:text-[min(5.5vw,5.4rem)]">
-            <span className="block">ARSEMA</span>
+            <span className="block">ARSEMA</span>{" "}
             <span className="block text-transparent [-webkit-text-stroke:1.5px_var(--color-amber)] sm:pl-[0.6em]">
               YEMIRU
             </span>

@@ -41,14 +41,15 @@ enum RepoStatus {
   HIDDEN
 }
 
-/// A public GitHub repository, synced from the GitHub API.
+/// A project on the site: a public GitHub repository synced from the GitHub API,
+/// or one added by hand in the dashboard (githubId is null).
 model GithubRepo {
   id          String     @id @default(cuid())
-  githubId    Int        @unique
+  githubId    Int?       @unique
   name        String
-  fullName    String
+  fullName    String?
   description String?
-  htmlUrl     String
+  htmlUrl     String?
   homepage    String?
   language    String?
   topics      String[]
@@ -57,7 +58,7 @@ model GithubRepo {
   fork        Boolean    @default(false)
   archived    Boolean    @default(false)
   pushedAt    DateTime?
-  createdAtGh DateTime
+  createdAtGh DateTime?
   /// Set when the sync first sees the repo, cleared once the admin has seen it.
   isNew       Boolean    @default(true)
   /// Gone from GitHub (deleted, renamed away or made private) at the last sync.
@@ -71,11 +72,26 @@ model GithubRepo {
   featured  Boolean @default(false)
   sortOrder Int     @default(0)
 
+  images ProjectImage[]
+
   syncedAt  DateTime @default(now())
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([status])
+}
+
+/// A screenshot of a project, shown in upload order.
+model ProjectImage {
+  id        String     @id @default(cuid())
+  projectId String
+  project   GithubRepo @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  mimeType  String
+  size      Int
+  data      Bytes
+  createdAt DateTime   @default(now())
+
+  @@index([projectId, createdAt])
 }
 
 /// A message sent through the contact form.

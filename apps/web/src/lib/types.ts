@@ -23,29 +23,36 @@ export type ExperienceItem = {
 
 export type GithubProject = {
   id: string;
+  /** "manual" projects were added by hand and may have no repository. */
+  source: "github" | "manual";
   name: string;
   title: string;
   summary: string | null;
   tags: string[];
   language: string | null;
   stars: number;
-  htmlUrl: string;
+  htmlUrl: string | null;
   homepage: string | null;
   featured: boolean;
   pushedAt: string | null;
+  /** Picture ids in display order. */
+  images: string[];
 };
 
 export type PublishedCv = { id: string; label: string; fileName: string; size: number; updatedAt: string } | null;
 
 export type RepoStatus = "DRAFT" | "PUBLISHED" | "HIDDEN";
 
+export type ProjectImage = { id: string; size: number };
+
 export type AdminRepo = {
   id: string;
-  githubId: number;
+  /** Null for a project added by hand. */
+  githubId: number | null;
   name: string;
-  fullName: string;
+  fullName: string | null;
   description: string | null;
-  htmlUrl: string;
+  htmlUrl: string | null;
   homepage: string | null;
   language: string | null;
   topics: string[];
@@ -54,7 +61,7 @@ export type AdminRepo = {
   fork: boolean;
   archived: boolean;
   pushedAt: string | null;
-  createdAtGh: string;
+  createdAtGh: string | null;
   isNew: boolean;
   missing: boolean;
   status: RepoStatus;
@@ -63,6 +70,7 @@ export type AdminRepo = {
   tags: string[];
   featured: boolean;
   sortOrder: number;
+  images: ProjectImage[];
 };
 
 export type AdminMessage = {
@@ -111,6 +119,6 @@ export type GithubActivity = {
   streak: number;
   longestStreak: number;
   languages: { name: string; share: number }[];
-  recent: { title: string; htmlUrl: string; pushedAt: string | null }[];
+  recent: { title: string; htmlUrl: string; pushedAt: string | null; /** "3 days ago", worked out when the data is cached. */ pushedAgo: string }[];
   updatedAt: string;
 };

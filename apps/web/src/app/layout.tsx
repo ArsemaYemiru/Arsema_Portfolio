@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Montserrat, Space_Mono, Syne } from "next/font/google";
 import { ToastProvider } from "@/components/ui/toast";
+import { contact } from "@/data/site";
+import { logoPath, siteDescription, siteTitle, siteUrl } from "@/lib/seo";
 import "./globals.css";
 
 const syne = Syne({
@@ -25,16 +27,24 @@ const spaceMono = Space_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Arsema Yemiru — Full-Stack Software Engineer",
-  description:
-    "Full-Stack Software Engineer in Addis Ababa, Ethiopia, building reliable web applications, business management systems, and cross-platform software with Next.js, NestJS, PostgreSQL, and React Native.",
-  authors: [{ name: "Arsema Yemiru" }],
+  metadataBase: new URL(siteUrl),
+  title: siteTitle,
+  description: siteDescription,
+  applicationName: contact.name,
+  authors: [{ name: contact.name, url: siteUrl }],
+  creator: contact.name,
+  // public/ay.png
+  icons: { icon: logoPath, apple: logoPath },
+  // The share image comes from app/opengraph-image.png.
   openGraph: {
-    title: "Arsema Yemiru — Full-Stack Software Engineer",
-    description:
-      "Reliable, maintainable web applications, business management systems, and cross-platform software.",
     type: "website",
+    siteName: contact.name,
+    title: siteTitle,
+    description: siteDescription,
+    locale: "en_US",
   },
+  twitter: { card: "summary_large_image", title: siteTitle, description: siteDescription },
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
 };
 
 export const viewport: Viewport = {

@@ -1,8 +1,4 @@
-"use client";
-
-import { useRef } from "react";
 import type { ContributionDay } from "@/lib/types";
-import { useInView } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const levelClass = ["bg-white/[0.05]", "bg-amber/25", "bg-amber/45", "bg-amber/70", "bg-amber"];
@@ -25,13 +21,10 @@ function label(d: ContributionDay) {
 }
 
 /**
- * Weeks as columns, Sunday at the top, like the GitHub profile. Columns fade in
- * left to right the first time the grid scrolls into view.
+ * Weeks as columns, Sunday at the top, like the GitHub profile. Columns fade in left to
+ * right with CSS alone, so the grid shows with the first paint instead of after hydration.
  */
 export function ContributionGrid({ days, weeks, className }: { days: ContributionDay[]; weeks: number; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const shown = useInView(ref, { rootMargin: "0px" });
-
   // Keep the last `weeks` full columns, starting on a Sunday.
   const last = days.at(-1);
   const lastDow = last ? new Date(`${last.date}T00:00:00Z`).getUTCDay() : 6;
@@ -52,7 +45,7 @@ export function ContributionGrid({ days, weeks, className }: { days: Contributio
   const total = visible.reduce((s, d) => s + d.count, 0);
 
   return (
-    <div ref={ref} className={cn("min-w-0", className)}>
+    <div className={cn("min-w-0", className)}>
       <p className="sr-only">
         {total} contributions in the last {weeks} weeks, on {visible.filter((d) => d.count > 0).length} different days.
       </p>
@@ -65,8 +58,8 @@ export function ContributionGrid({ days, weeks, className }: { days: Contributio
         {columns.map((col, i) => (
           <div
             key={col[0].date}
-            className={cn("grid grid-rows-7 gap-[3px] transition-opacity duration-500 motion-reduce:transition-none", shown ? "opacity-100" : "opacity-0")}
-            style={{ transitionDelay: shown ? `${i * 18}ms` : "0ms" }}
+            className="grid animate-fade-in grid-rows-7 gap-[3px] motion-reduce:animate-none"
+            style={{ animationDelay: `${i * 8}ms` }}
           >
             {col.map((d) => (
               <span key={d.date} title={label(d)} className={cn("aspect-square w-full rounded-[2px]", levelClass[level(d.count)])} />

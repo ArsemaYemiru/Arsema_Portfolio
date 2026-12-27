@@ -21,6 +21,23 @@ export interface GithubApiRepo {
   created_at: string;
 }
 
+/** GitHub refused the request until `retryAt`. */
+export class GithubRateLimitError extends ServiceUnavailableException {
+  constructor(readonly retryAt: Date) {
+    super(`GitHub is rate limiting this server until ${retryAt.toISOString()}. Set GITHUB_TOKEN to raise the limit.`);
+  }
+}
+
+/** When to try again if this response is a rate limit, otherwise null (a 403 can also mean "forbidden"). */
+export function rateLimitedUntil(res: Response, now = Date.now()): Date | null {
+  if (res.status !== 403 && res.status !== 429) return null;
+  const retryAfter = Number(res.headers.get('retry-after'));
+  if (retryAfter > 0) return new Date(now + retryAfter * 1000);
+  const reset = Number(res.headers.get('x-ratelimit-reset'));
+  if (res.headers.get('x-ratelimit-remaining') === '0' && reset > 0) return new Date(reset * 1000);
+  return res.status === 429 ? new Date(now + 15 * 60_000) : null;
+}
+
 /** Reads a user's public repositories from the GitHub REST API. */
 @Injectable()
 export class GithubClient {
@@ -41,8 +58,9 @@ export class GithubClient {
       const url = `https://api.github.com/users/${encodeURIComponent(username)}/repos?type=owner&sort=pushed&per_page=100&page=${page}`;
       const res = await fetch(url, { headers, signal: AbortSignal.timeout(15_000) });
       if (!res.ok) {
-        const detail = res.status === 403 || res.status === 429 ? 'rate limited (set GITHUB_TOKEN)' : `HTTP ${res.status}`;
-        throw new ServiceUnavailableException(`GitHub request failed: ${detail}`);
+        const retryAt = rateLimitedUntil(res);
+        if (retryAt) throw new GithubRateLimitError(retryAt);
+        throw new ServiceUnavailableException(`GitHub request failed: HTTP ${res.status}`);
       }
       const batch = (await res.json()) as GithubApiRepo[];
       repos.push(...batch.filter((r) => !r.private));

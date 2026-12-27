@@ -1,7 +1,7 @@
 import type { SummaryContent } from "@/lib/types";
 import { Container, SectionHeading } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
-import { ArchitectureDiagram } from "./architecture-diagram";
+import { WorkProcess } from "./work-process";
 
 export function SummarySection({ summary }: { summary: SummaryContent }) {
   const [lead, ...rest] = summary.focusAreas;
@@ -21,15 +21,7 @@ export function SummarySection({ summary }: { summary: SummaryContent }) {
             ))}
           </article>
 
-          <figure className="relative flex flex-col rounded-[16px] border border-line bg-recess p-5 md:col-span-6 lg:col-span-5 lg:row-span-2">
-            <figcaption className="label-mono mb-3 flex items-center justify-between text-text-3">
-              <span>System map</span>
-              <span className="text-sky">End-to-end</span>
-            </figcaption>
-            <div className="flex flex-1 items-center">
-              <ArchitectureDiagram />
-            </div>
-          </figure>
+          <WorkProcess />
 
           <article className="lift relative overflow-hidden rounded-[16px] border border-amber/20 bg-[#1d1a15] p-6 md:col-span-6 md:p-7 lg:col-span-7">
             <span className="font-mono text-xs text-amber">01</span>

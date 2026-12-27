@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { Hero, type HeroAside } from "@/components/hero/hero";
@@ -10,9 +11,13 @@ import { EducationSection } from "@/components/sections/education-section";
 import { ContactSection } from "@/components/sections/contact-section";
 import { Marquee } from "@/components/ui/marquee";
 import { CursorGlow } from "@/components/ui/cursor-glow";
+import { StructuredData } from "@/components/seo/structured-data";
 import { getPortfolioData } from "@/lib/api";
 
 const marqueeItems = ["Next.js", "NestJS", "PostgreSQL", "Prisma", "React Native", "Expo", "TypeScript", "Turborepo", "Docker", "Tailwind CSS", "Socket.IO", "Playwright"];
+
+// Set here rather than in the layout, which the admin pages share.
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
   const data = await getPortfolioData();
@@ -28,6 +33,7 @@ export default async function Home() {
       : { kind: "none" };
   return (
     <>
+      <StructuredData data={data} />
       <a
         href="#main"
         className="sr-only z-[80] rounded-full bg-amber px-4 py-2 font-semibold text-[#1a1306] focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
