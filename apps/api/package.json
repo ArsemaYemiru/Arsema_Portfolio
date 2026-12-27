@@ -7,12 +7,12 @@
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
-    "build": "nest build",
+    "build": "pnpm db:generate && nest build",
     "deploy": "nest deploy",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
-    "start": "nest start",
-    "start:dev": "nest start --watch",
-    "start:debug": "nest start --debug --watch",
+    "start": "pnpm db:generate && nest start",
+    "start:dev": "pnpm db:generate && nest start --watch",
+    "start:debug": "pnpm db:generate && nest start --debug --watch",
     "start:prod": "node dist/main",
     "lint": "oxlint --type-aware src/ test/",
     "test": "vitest run",
@@ -23,7 +23,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
-    "dev": "nest start --watch"
+    "dev": "pnpm start:dev"
   },
   "dependencies": {
     "@nestjs/authentication": "^1.1.0",
