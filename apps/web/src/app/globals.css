@@ -165,11 +165,88 @@ body {
   opacity: 1;
 }
 
+/* "How I work" card: the step timer and its drawings. */
+@keyframes process-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes scene-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes scene-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes scene-type {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes scene-glow {
+  from {
+    opacity: 0.04;
+  }
+  to {
+    opacity: 0.12;
+  }
+}
+@keyframes scene-rise {
+  from {
+    opacity: 0;
+    transform: translateY(70px);
+  }
+}
+@keyframes scene-flame {
+  to {
+    transform: scaleY(0.65);
+  }
+}
+.process-timer {
+  animation: process-fill 5s linear both;
+}
+.scene-draw {
+  stroke-dasharray: 1;
+  animation: scene-draw 0.9s ease-out both;
+}
+.scene-pop,
+.scene-type,
+.scene-flame {
+  transform-box: fill-box;
+}
+.scene-pop {
+  transform-origin: center;
+  animation: scene-pop 0.45s var(--ease-out-quart) both;
+}
+.scene-type {
+  transform-origin: left;
+  animation: scene-type 0.4s ease-out both;
+}
+.scene-glow {
+  opacity: 0.12;
+  animation: scene-glow 1.6s ease-in-out infinite alternate;
+}
+.scene-rise {
+  animation: scene-rise 1.1s var(--ease-out-quart) both;
+}
+.scene-flame {
+  transform-origin: top;
+  animation: scene-flame 0.18s ease-in-out infinite alternate;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;

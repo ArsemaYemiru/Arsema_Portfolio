@@ -1,11 +1,11 @@
-import { Injectable, Logger, NotFoundException, type OnApplicationBootstrap } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException, type OnApplicationBootstrap } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RevalidateService } from '../revalidate/revalidate.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
-import { GithubClient } from './github.client.js';
+import { GithubClient, GithubRateLimitError } from './github.client.js';
 import { languageMix, summarize, type GithubActivity } from './github-activity.js';
-import type { UpdateRepo } from './github.schemas.js';
+import type { CreateProject, UpdateRepo } from './github.schemas.js';
 
 export interface SyncResult {
   total: number;
@@ -18,10 +18,16 @@ export interface SyncResult {
 const SYNC_KEY = 'github.lastSync';
 const ACTIVITY_KEY = 'github.activity';
 
+/** Image ids in display order, without the bytes. */
+const withImages = {
+  images: { select: { id: true, size: true }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
+} satisfies Prisma.GithubRepoInclude;
+
 @Injectable()
 export class GithubService implements OnApplicationBootstrap {
   private readonly logger = new Logger(GithubService.name);
   private running: Promise<SyncResult> | null = null;
+  private rateLimitedUntil: Date | null = null;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -37,11 +43,17 @@ export class GithubService implements OnApplicationBootstrap {
 
   @Cron('0 */15 * * * *', { name: 'github-sync' })
   async scheduledSync() {
-    try {
-      await this.sync();
-    } catch (error) {
-      this.logger.warn('Scheduled GitHub sync failed', { error: String(error) });
+    if (!this.rateLimitedUntil || this.rateLimitedUntil <= new Date()) {
+      try {
+        await this.sync();
+        return;
+      } catch (error) {
+        if (error instanceof GithubRateLimitError) this.rateLimitedUntil = error.retryAt;
+        this.logger.warn(`Scheduled GitHub sync skipped: ${error instanceof Error ? error.message : String(error)}`);
+      }
     }
+    // The activity calendar isn't behind the REST rate limit, so keep it fresh regardless.
+    if (await this.refreshActivity()) this.revalidate.trigger();
   }
 
   /** One sync at a time: a cron tick and a "Sync now" click share the same run. */
@@ -55,7 +67,7 @@ export class GithubService implements OnApplicationBootstrap {
   private async runSync(): Promise<SyncResult> {
     const repos = await this.client.listPublicRepos();
     const existing = new Map(
-      (await this.prisma.githubRepo.findMany({ select: { githubId: true } })).map((r) => [r.githubId, true]),
+      (await this.prisma.githubRepo.findMany({ where: { githubId: { not: null } }, select: { githubId: true } })).map((r) => [r.githubId, true]),
     );
     const now = new Date();
     let added = 0;
@@ -93,7 +105,7 @@ export class GithubService implements OnApplicationBootstrap {
 
     const seen = repos.map((r) => r.id);
     const { count: missing } = await this.prisma.githubRepo.updateMany({
-      where: { githubId: { notIn: seen }, missing: false },
+      where: { githubId: { not: null, notIn: seen }, missing: false },
       data: { missing: true },
     });
 
@@ -113,7 +125,7 @@ export class GithubService implements OnApplicationBootstrap {
   private async refreshActivity(): Promise<boolean> {
     try {
       const { source, days } = await this.client.contributionCalendar();
-      const repos = await this.prisma.githubRepo.findMany({ where: { missing: false, fork: false }, select: { language: true } });
+      const repos = await this.prisma.githubRepo.findMany({ where: { githubId: { not: null }, missing: false, fork: false }, select: { language: true } });
       const previous = await this.activity();
       const next: GithubActivity = {
         source,
@@ -150,14 +162,14 @@ export class GithubService implements OnApplicationBootstrap {
     const activity = await this.activity();
     if (!activity) return null;
     const recent = await this.prisma.githubRepo.findMany({
-      where: { status: 'PUBLISHED', missing: false },
+      where: { status: 'PUBLISHED', missing: false, githubId: { not: null } },
       orderBy: { pushedAt: 'desc' },
       take: 3,
       select: { title: true, name: true, htmlUrl: true, pushedAt: true },
     });
     return {
       ...activity,
-      recent: recent.map((r) => ({ title: r.title ?? r.name, htmlUrl: r.htmlUrl, pushedAt: r.pushedAt?.toISOString() ?? null })),
+      recent: recent.map((r) => ({ title: r.title ?? r.name, htmlUrl: r.htmlUrl ?? '', pushedAt: r.pushedAt?.toISOString() ?? null })),
     };
   }
 
@@ -171,13 +183,15 @@ export class GithubService implements OnApplicationBootstrap {
       status === 'all' ? {} : status === 'new' ? { isNew: true } : { status };
     return this.prisma.githubRepo.findMany({
       where,
-      orderBy: [{ isNew: 'desc' }, { pushedAt: 'desc' }],
+      include: withImages,
+      orderBy: [{ isNew: 'desc' }, { pushedAt: { sort: 'desc', nulls: 'first' } }, { createdAt: 'desc' }],
     });
   }
 
   async update(id: string, data: UpdateRepo) {
+    if (data.htmlUrl !== undefined || data.homepage !== undefined) await this.requireManual(id, 'Links on GitHub repositories come from GitHub');
     try {
-      const repo = await this.prisma.githubRepo.update({ where: { id }, data });
+      const repo = await this.prisma.githubRepo.update({ where: { id }, data, include: withImages });
       this.revalidate.trigger();
       return repo;
     } catch {
@@ -185,18 +199,39 @@ export class GithubService implements OnApplicationBootstrap {
     }
   }
 
+  async createManual(data: CreateProject) {
+    const project = await this.prisma.githubRepo.create({ data: { ...data, name: data.title, isNew: false }, include: withImages });
+    if (project.status === 'PUBLISHED') this.revalidate.trigger();
+    return project;
+  }
+
+  /** Deletes a project added by hand, with its images. A repository would only come back at the next sync. */
+  async removeManual(id: string) {
+    await this.requireManual(id, 'GitHub repositories can be hidden, not deleted');
+    await this.prisma.githubRepo.deleteMany({ where: { id, githubId: null } });
+    this.revalidate.trigger();
+  }
+
+  private async requireManual(id: string, message: string) {
+    const project = await this.prisma.githubRepo.findUnique({ where: { id }, select: { githubId: true } });
+    if (!project) throw new NotFoundException('Project not found');
+    if (project.githubId !== null) throw new BadRequestException(message);
+  }
+
   async markAllSeen() {
     await this.prisma.githubRepo.updateMany({ where: { isNew: true }, data: { isNew: false } });
   }
 
-  /** What visitors see: published repos still on GitHub, with overrides applied. */
+  /** What visitors see: published projects (repos only while still on GitHub), with overrides applied. */
   async listPublished() {
     const rows = await this.prisma.githubRepo.findMany({
       where: { status: 'PUBLISHED', missing: false },
-      orderBy: [{ featured: 'desc' }, { sortOrder: 'asc' }, { pushedAt: 'desc' }],
+      include: withImages,
+      orderBy: [{ featured: 'desc' }, { sortOrder: 'asc' }, { pushedAt: { sort: 'desc', nulls: 'first' } }, { createdAt: 'desc' }],
     });
     return rows.map((r) => ({
       id: r.id,
+      source: r.githubId === null ? ('manual' as const) : ('github' as const),
       name: r.name,
       title: r.title ?? r.name,
       summary: r.summary ?? r.description,
@@ -207,6 +242,7 @@ export class GithubService implements OnApplicationBootstrap {
       homepage: r.homepage,
       featured: r.featured,
       pushedAt: r.pushedAt,
+      images: r.images.map((i) => i.id),
     }));
   }
 }

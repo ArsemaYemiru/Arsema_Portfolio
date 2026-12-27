@@ -19,16 +19,6 @@ const colorOf = (name: string, i: number) => languageColors[name] ?? fallbackCol
 
 const username = contact.github.replace(/\/$/, "").split("/").pop() ?? "";
 
-function ago(iso: string | null) {
-  if (!iso) return "";
-  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
-  if (days <= 0) return "today";
-  if (days === 1) return "yesterday";
-  if (days < 30) return `${days} days ago`;
-  const months = Math.floor(days / 30);
-  return months === 1 ? "a month ago" : `${months} months ago`;
-}
-
 function Stat({ value, label }: { value: number; label: string }) {
   return (
     <div className="flex flex-col-reverse rounded-[12px] border border-line bg-card/60 px-3 py-3">
@@ -116,7 +106,7 @@ export function GithubActivityCard({ activity }: { activity: Activity }) {
                     {r.title}
                     <span className="sr-only"> on GitHub (opens in a new tab)</span>
                   </a>
-                  <span className="shrink-0 font-mono text-[0.65rem] text-text-3">{ago(r.pushedAt)}</span>
+                  <span className="shrink-0 font-mono text-[0.65rem] text-text-3">{r.pushedAgo}</span>
                 </li>
               ))}
             </ul>

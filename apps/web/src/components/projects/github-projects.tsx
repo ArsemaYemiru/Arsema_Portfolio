@@ -3,6 +3,7 @@ import { contact } from "@/data/site";
 import { TiltCard } from "@/components/ui/motion-wrappers";
 import { ArrowUpRightIcon, GithubIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
+import { ProjectGallery } from "./project-gallery";
 
 const languageColors: Record<string, string> = {
   TypeScript: "#3178c6",
@@ -24,18 +25,19 @@ function updated(iso: string | null) {
   return new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 }
 
-/** Repositories published from the admin dashboard. Renders nothing until one is published. */
+/** Projects published from the admin dashboard: GitHub repositories and ones added by hand. Renders nothing until one is published. */
 export function GithubProjects({ projects }: { projects: GithubProject[] }) {
   if (projects.length === 0) return null;
+  const onlyGithub = projects.every((p) => p.source === "github");
   return (
     <div className="mt-16">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="label-mono flex items-center gap-3 text-text-3">
-            <GithubIcon className="size-4 text-text-2" />
-            Open source
+            {onlyGithub && <GithubIcon className="size-4 text-text-2" />}
+            {onlyGithub ? "Open source" : "More work"}
           </p>
-          <h3 className="mt-3 font-display text-3xl font-bold tracking-tight md:text-4xl">More on GitHub</h3>
+          <h3 className="mt-3 font-display text-3xl font-bold tracking-tight md:text-4xl">{onlyGithub ? "More on GitHub" : "More Projects"}</h3>
         </div>
         <a
           href={contact.github}
@@ -60,10 +62,13 @@ export function GithubProjects({ projects }: { projects: GithubProject[] }) {
                   <span className="size-2 rounded-full bg-white/10" />
                 </span>
                 <span className="truncate">
-                  ArsemaYemiru/<span className="text-text-2">{p.name}</span>
+                  {p.source === "github" ? "ArsemaYemiru/" : "project/"}
+                  <span className="text-text-2">{p.source === "github" ? p.name : p.title}</span>
                 </span>
                 {p.featured && <span className="ml-auto rounded-full bg-amber/10 px-2 py-0.5 text-[0.6rem] text-amber">Featured</span>}
               </div>
+              {/* Optional: data cached before pictures existed, or an older API, has no `images`. */}
+              {p.images?.length > 0 && <ProjectGallery title={p.title} images={p.images} />}
               <div className="flex flex-1 flex-col p-5">
                 <h4 className="font-display text-lg font-bold">{p.title}</h4>
                 {p.summary && <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-text-2">{p.summary}</p>}
@@ -86,18 +91,22 @@ export function GithubProjects({ projects }: { projects: GithubProject[] }) {
                   {p.stars > 0 && <span aria-label={`${p.stars} stars`}>★ {p.stars}</span>}
                   {updated(p.pushedAt) && <span>Updated {updated(p.pushedAt)}</span>}
                 </div>
-                <div className="mt-4 flex gap-4 border-t border-line pt-4 text-sm font-semibold">
-                  <a href={p.htmlUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-text hover:text-amber">
-                    <GithubIcon className="size-4" /> Code
-                    <span className="sr-only">for {p.title} (opens in a new tab)</span>
-                  </a>
-                  {p.homepage && (
-                    <a href={p.homepage} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-amber hover:underline">
-                      Live <ArrowUpRightIcon className="size-3.5" />
-                      <span className="sr-only">site for {p.title} (opens in a new tab)</span>
-                    </a>
-                  )}
-                </div>
+                {(p.htmlUrl || p.homepage) && (
+                  <div className="mt-4 flex gap-4 border-t border-line pt-4 text-sm font-semibold">
+                    {p.htmlUrl && (
+                      <a href={p.htmlUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-text hover:text-amber">
+                        <GithubIcon className="size-4" /> Code
+                        <span className="sr-only">for {p.title} (opens in a new tab)</span>
+                      </a>
+                    )}
+                    {p.homepage && (
+                      <a href={p.homepage} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-amber hover:underline">
+                        Live <ArrowUpRightIcon className="size-3.5" />
+                        <span className="sr-only">site for {p.title} (opens in a new tab)</span>
+                      </a>
+                    )}
+                  </div>
+                )}
               </div>
             </TiltCard>
           </li>

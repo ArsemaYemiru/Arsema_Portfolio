@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Logo } from "@/components/ui/logo";
 import { LoginForm } from "@/components/admin/login-form";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -9,7 +10,7 @@ export default function LoginPage() {
     <main className="bg-grid flex min-h-dvh items-center justify-center px-5 py-16">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-[10px] border border-amber/30 bg-amber/[0.06] font-display text-sm font-bold text-amber">AY</span>
+          <Logo />
           <div>
             <p className="font-display font-semibold">Portfolio admin</p>
             <p className="text-xs text-text-3">Sign in to manage your site</p>

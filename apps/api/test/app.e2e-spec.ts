@@ -212,6 +212,56 @@ describe('Portfolio API (e2e)', () => {
     });
   });
 
+  describe('projects added by hand', () => {
+    const send = (method: 'post' | 'patch' | 'delete', path: string) => http()[method](path).set('Cookie', cookie).set('Origin', ORIGIN);
+    const uploadTo = (projectId: string, body = PNG) => send('post', `/admin/repos/${projectId}/images`).attach('file', body, { filename: 'shot.png', contentType: 'image/png' });
+    let id: string;
+
+    it('validates the title and allows only http(s) links', async () => {
+      await send('post', '/admin/repos').send({ title: ' ' }).expect(400);
+      await send('post', '/admin/repos').send({ title: 'X', homepage: 'javascript:alert(1)' }).expect(400);
+      await http().post('/admin/repos').set('Origin', ORIGIN).send({ title: 'X' }).expect(401);
+    });
+
+    it('creates a draft without a repository', async () => {
+      const res = await send('post', '/admin/repos').send({ title: 'Client System', summary: 'Private work', homepage: '' }).expect(201);
+      expect(res.body).toMatchObject({ githubId: null, name: 'Client System', status: 'DRAFT', isNew: false, htmlUrl: null, homepage: null, images: [] });
+      id = res.body.id;
+    });
+
+    it('serves pictures publicly only once the project is published', async () => {
+      await uploadTo(id, Buffer.from('GIF89a not allowed')).expect(400);
+      const first = (await uploadTo(id).expect(201)).body.id;
+      const second = (await uploadTo(id).expect(201)).body.id;
+      await http().get(`/projects/images/${first}`).expect(404);
+      await http().get(`/admin/repos/${id}/images/${first}`).expect(401);
+      await http().get(`/admin/repos/${id}/images/${first}`).set('Cookie', cookie).expect(200);
+
+      await send('patch', `/admin/repos/${id}`).send({ status: 'PUBLISHED' }).expect(200);
+      const img = await http().get(`/projects/images/${first}`).expect(200);
+      expect(img.headers['content-type']).toBe('image/png');
+      const pub = await http().get('/projects/github').expect(200);
+      expect(pub.body.find((p: { id: string }) => p.id === id)).toMatchObject({ source: 'manual', htmlUrl: null, images: [first, second] });
+
+      await send('delete', `/admin/repos/${id}/images/${first}`).expect(204);
+      await http().get(`/projects/images/${first}`).expect(404);
+    });
+
+    it('survives a GitHub sync, stays out of the activity card, and can be deleted', async () => {
+      await send('post', '/admin/repos/sync').expect(200);
+      const list = await http().get('/admin/repos').set('Cookie', cookie).expect(200);
+      expect(list.body.find((p: { id: string }) => p.id === id)).toMatchObject({ missing: false, status: 'PUBLISHED' });
+      const activity = await http().get('/projects/github/activity').expect(200);
+      expect(activity.body.recent.map((r: { title: string }) => r.title)).not.toContain('Client System');
+
+      const alpha = list.body.find((p: { name: string }) => p.name === 'alpha');
+      await send('delete', `/admin/repos/${alpha.id}`).expect(400);
+      await send('patch', `/admin/repos/${alpha.id}`).send({ homepage: 'https://example.test' }).expect(400);
+      await send('delete', `/admin/repos/${id}`).expect(204);
+      await send('delete', `/admin/repos/${id}`).expect(404);
+    });
+  });
+
   describe('GitHub activity', () => {
     it('serves the calendar with totals, and names only published repos', async () => {
       const res = await http().get('/projects/github/activity').expect(200);

@@ -7,6 +7,7 @@ import { api, COUNTS_EVENT } from "@/lib/admin-api";
 import type { Overview } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { CloseIcon, MenuIcon } from "@/components/ui/icons";
+import { Logo } from "@/components/ui/logo";
 import { Button, LoadingBlock } from "./ui";
 
 const nav = [
@@ -16,7 +17,6 @@ const nav = [
   { href: "/admin/cvs", label: "CVs", badge: null },
   { href: "/admin/experience", label: "Experience", badge: null },
   { href: "/admin/content", label: "Site text", badge: null },
-  { href: "/admin/account", label: "Account", badge: null },
 ] as const;
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
@@ -65,7 +65,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const sidebar = (
     <nav aria-label="Admin" className="flex h-full flex-col gap-1 p-4">
       <Link href="/" className="mb-6 flex items-center gap-3 px-2" title="View the public site">
-        <span className="grid size-9 place-items-center rounded-[10px] border border-amber/30 bg-amber/[0.06] font-display text-xs font-bold text-amber">AY</span>
+        <Logo />
         <span className="leading-tight">
           <span className="block font-display text-sm font-semibold">Portfolio admin</span>
           <span className="block text-[0.7rem] text-text-3">View site ↗</span>
@@ -98,10 +98,18 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         );
       })}
       <div className="mt-auto border-t border-line pt-4">
-        <p className="truncate px-3 text-xs text-text-3" title={me.email}>
-          {me.email}
-        </p>
-        <Button variant="ghost" size="sm" className="mt-2 w-full justify-start" onClick={signOut}>
+        <Link
+          href="/admin/account"
+          onClick={() => setOpen(false)}
+          aria-current={pathname.startsWith("/admin/account") ? "page" : undefined}
+          className={cn(
+            "flex min-h-10 items-center rounded-[10px] px-3 text-sm font-medium transition-colors",
+            pathname.startsWith("/admin/account") ? "bg-raised text-text" : "text-text-2 hover:bg-hover hover:text-text",
+          )}
+        >
+          Account
+        </Link>
+        <Button variant="ghost" size="sm" className="mt-1 w-full justify-start" onClick={signOut}>
           Sign out
         </Button>
       </div>
