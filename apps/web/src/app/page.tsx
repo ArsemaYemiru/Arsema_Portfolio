@@ -11,6 +11,7 @@ import { EducationSection } from "@/components/sections/education-section";
 import { ContactSection } from "@/components/sections/contact-section";
 import { Marquee } from "@/components/ui/marquee";
 import { CursorGlow } from "@/components/ui/cursor-glow";
+import { VisitCounter } from "@/components/visit-counter";
 import { StructuredData } from "@/components/seo/structured-data";
 import { getPortfolioData } from "@/lib/api";
 
@@ -34,6 +35,7 @@ export default async function Home() {
   return (
     <>
       <StructuredData data={data} />
+      <VisitCounter />
       <a
         href="#main"
         className="sr-only z-[80] rounded-full bg-amber px-4 py-2 font-semibold text-[#1a1306] focus:not-sr-only focus:fixed focus:top-3 focus:left-3"

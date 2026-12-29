@@ -12,6 +12,7 @@ import { CvModule } from './cv/cv.module.js';
 import { PortraitModule } from './portrait/portrait.module.js';
 import { ContentModule } from './content/content.module.js';
 import { OverviewModule } from './overview/overview.module.js';
+import { VisitsModule } from './visits/visits.module.js';
 import { HealthController } from './health.controller.js';
 import './auth/auth.types.js';
 
@@ -41,6 +42,7 @@ import './auth/auth.types.js';
     PortraitModule,
     ContentModule,
     OverviewModule,
+    VisitsModule,
   ],
   controllers: [HealthController],
 })

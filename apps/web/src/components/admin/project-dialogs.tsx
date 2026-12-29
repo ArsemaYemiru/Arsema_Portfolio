@@ -85,7 +85,7 @@ export function PublishDialog({ project, onClose, onStored, onPublished }: Dialo
       <form onSubmit={submit}>
         <DialogHeader id="publish-title" eyebrow="Publish project" title={project.title ?? project.name} busy={busy} onClose={onClose} />
         <div className="grid gap-4 p-5">
-          <p className="text-sm text-text-2">Add pictures of the website or system. They go live with the project, and visitors can open them full screen.</p>
+          <p className="text-sm text-text-2">Add pictures of the website or system. They go live with the project, and visitors can open them full screen.{project.preview && " Without pictures, the site shows this project's illustrated preview."}</p>
           <ProjectImagesField projectId={project.id} images={images} disabled={busy} />
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line p-5">
@@ -106,6 +106,15 @@ export function PublishDialog({ project, onClose, onStored, onPublished }: Dialo
   );
 }
 
+// Limits mirror the API (apps/api/src/github/github.schemas.ts). All optional.
+const showcaseFields = [
+  { name: "period", label: "Period", placeholder: "March 2026 – May 2026", max: 60, hint: undefined },
+  { name: "role", label: "Your role", placeholder: "Full-Stack Developer", max: 80, hint: undefined },
+  { name: "category", label: "Filter group", placeholder: "Commerce & Ops", max: 40, hint: "Same text = same filter button." },
+  { name: "label", label: "Line above the title", placeholder: "Stock & Ledger Sync", max: 60, hint: undefined },
+  { name: "tagline", label: "Short tagline", placeholder: "Live production", max: 60, hint: undefined },
+] as const;
+
 /** Edits a project, or adds one by hand when `project` is null. */
 export function ProjectDrawer({ project, onClose, onStored, onSaved }: DialogProps & { project: AdminRepo | null; onSaved: (project: AdminRepo) => void }) {
   const toast = useToast();
@@ -115,6 +124,14 @@ export function ProjectDrawer({ project, onClose, onStored, onSaved }: DialogPro
   const [tags, setTags] = useState((project?.tags.length ? project.tags : (project?.topics ?? [])).join(", "));
   const [homepage, setHomepage] = useState(project?.homepage ?? "");
   const [htmlUrl, setHtmlUrl] = useState(project?.htmlUrl ?? "");
+  const [details, setDetails] = useState({
+    period: project?.period ?? "",
+    role: project?.role ?? "",
+    category: project?.category ?? "",
+    label: project?.label ?? "",
+    tagline: project?.tagline ?? "",
+  });
+  const [workflows, setWorkflows] = useState((project?.workflows ?? []).join("\n"));
   const [featured, setFeatured] = useState(project?.featured ?? false);
   const [sortOrder, setSortOrder] = useState(project?.sortOrder ?? 0);
   const [status, setStatus] = useState<RepoStatus>(project?.status ?? "DRAFT");
@@ -133,18 +150,29 @@ export function ProjectDrawer({ project, onClose, onStored, onSaved }: DialogPro
       .map((t) => t.trim())
       .filter(Boolean)
       .slice(0, 12);
-    const details = { title, summary, tags: tagList, featured, sortOrder, ...(manual ? { homepage: homepage.trim(), htmlUrl: htmlUrl.trim() } : {}) };
+    const workflowList = workflows
+      .split("\n")
+      .map((w) => w.trim())
+      .filter(Boolean);
+    const body = {
+      title,
+      summary,
+      tags: tagList,
+      featured,
+      sortOrder,
+      ...(manual ? { ...details, workflows: workflowList, homepage: homepage.trim(), htmlUrl: htmlUrl.trim() } : {}),
+    };
     try {
       let id = project?.id ?? createdId;
       if (!id) {
         // Created as a draft; the chosen status is applied last, once the pictures are in.
-        const created = await api<AdminRepo>("/admin/repos", { method: "POST", json: details });
+        const created = await api<AdminRepo>("/admin/repos", { method: "POST", json: body });
         id = created.id;
         setCreatedId(id);
         onStored(created);
       }
       await images.commit(id);
-      const saved = await api<AdminRepo>(`/admin/repos/${id}`, { method: "PATCH", json: { ...details, status, isNew: false } });
+      const saved = await api<AdminRepo>(`/admin/repos/${id}`, { method: "PATCH", json: { ...body, status, isNew: false } });
       onStored(saved);
       toast(project ? "Saved" : status === "PUBLISHED" ? `${title} is live on the portfolio` : "Project added");
       onSaved(saved);
@@ -206,6 +234,25 @@ export function ProjectDrawer({ project, onClose, onStored, onSaved }: DialogPro
           </Field>
           {manual && (
             <>
+              <div className="grid gap-5 sm:grid-cols-2">
+                {showcaseFields.map((f) => (
+                  <Field key={f.name} label={f.label} hint={f.hint}>
+                    {(id) => (
+                      <input
+                        id={id}
+                        value={details[f.name]}
+                        maxLength={f.max}
+                        onChange={(e) => setDetails((d) => ({ ...d, [f.name]: e.target.value }))}
+                        placeholder={f.placeholder}
+                        className={inputClass}
+                      />
+                    )}
+                  </Field>
+                ))}
+              </div>
+              <Field label="Workflows (optional)" hint="One per line, up to 10. Shown under “View Workflows”.">
+                {(id) => <textarea id={id} rows={4} value={workflows} onChange={(e) => setWorkflows(e.target.value)} className={cn(inputClass, "resize-y")} />}
+              </Field>
               <Field label="Website link (optional)">
                 {(id) => <input id={id} type="url" value={homepage} maxLength={500} onChange={(e) => setHomepage(e.target.value)} placeholder="https://" className={inputClass} />}
               </Field>

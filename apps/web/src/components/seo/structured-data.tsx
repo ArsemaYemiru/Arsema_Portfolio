@@ -1,5 +1,4 @@
 import { education, languages } from "@/data/education";
-import { projects } from "@/data/projects";
 import { contact } from "@/data/site";
 import { skillDomains } from "@/data/skills";
 import type { PortfolioData } from "@/lib/api";
@@ -11,18 +10,15 @@ export function StructuredData({ data }: { data: PortfolioData }) {
   const author = { "@id": personId };
   const photo = data.heroPanel.showPhoto && data.portrait ? `/backend/portrait?v=${encodeURIComponent(data.portrait.updatedAt)}` : null;
 
-  const works = [
-    ...projects.map((p) => ({ "@type": "CreativeWork", name: p.title, description: p.description, keywords: p.technologies.join(", "), url: p.link?.href, author })),
-    ...data.githubProjects.map((p) => ({
-      "@type": "CreativeWork",
-      name: p.title,
-      description: p.summary ?? undefined,
-      keywords: p.tags.join(", ") || undefined,
-      url: p.homepage ?? p.htmlUrl ?? undefined,
-      image: p.images?.length ? p.images.map((id) => `${siteUrl}/backend/projects/images/${id}`) : undefined,
-      author,
-    })),
-  ];
+  const works = data.githubProjects.map((p) => ({
+    "@type": "CreativeWork",
+    name: p.title,
+    description: p.summary ?? undefined,
+    keywords: p.tags.join(", ") || undefined,
+    url: p.homepage ?? p.htmlUrl ?? undefined,
+    image: p.images?.length ? p.images.map((id) => `${siteUrl}/backend/projects/images/${id}`) : undefined,
+    author,
+  }));
 
   const graph = {
     "@context": "https://schema.org",
@@ -52,7 +48,7 @@ export function StructuredData({ data }: { data: PortfolioData }) {
         knowsLanguage: languages.map((l) => l.name),
         sameAs: [contact.github],
       },
-      { "@type": "ItemList", name: "Projects", itemListElement: works.map((item, i) => ({ "@type": "ListItem", position: i + 1, item })) },
+      ...(works.length ? [{ "@type": "ItemList", name: "Projects", itemListElement: works.map((item, i) => ({ "@type": "ListItem", position: i + 1, item })) }] : []),
     ],
   };
 

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, COUNTS_EVENT } from "@/lib/admin-api";
 import type { Overview } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { ignoreOwnVisits } from "@/lib/visitor";
 import { CloseIcon, MenuIcon } from "@/components/ui/icons";
 import { Logo } from "@/components/ui/logo";
 import { Button, LoadingBlock } from "./ui";
@@ -28,7 +29,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   // Session check; api() redirects to /admin/login on 401.
   useEffect(() => {
-    api<{ email: string }>("/auth/me").then(setMe, () => {});
+    api<{ email: string }>("/auth/me").then(
+      (user) => {
+        setMe(user);
+        ignoreOwnVisits();
+      },
+      () => {},
+    );
   }, []);
 
   const loadCounts = useCallback(() => {

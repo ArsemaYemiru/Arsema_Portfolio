@@ -79,12 +79,6 @@ export const ChevronDownIcon = (p: IconProps) => (
     <path d="M6 9l6 6 6-6" />
   </Base>
 );
-export const PlayIcon = (p: IconProps) => (
-  <Base {...p}>
-    <circle cx="12" cy="12" r="9" />
-    <path d="M10.2 8.8v6.4l5-3.2-5-3.2z" fill="currentColor" stroke="none" />
-  </Base>
-);
 export const MenuIcon = (p: IconProps) => (
   <Base {...p}>
     <path d="M4 8h16M4 16h10" />

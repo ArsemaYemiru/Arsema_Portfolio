@@ -5,7 +5,7 @@ import { RevalidateService } from '../revalidate/revalidate.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { GithubClient, GithubRateLimitError } from './github.client.js';
 import { languageMix, summarize, type GithubActivity } from './github-activity.js';
-import type { CreateProject, UpdateRepo } from './github.schemas.js';
+import { manualOnlyFields, type CreateProject, type UpdateRepo } from './github.schemas.js';
 
 export interface SyncResult {
   total: number;
@@ -184,12 +184,12 @@ export class GithubService implements OnApplicationBootstrap {
     return this.prisma.githubRepo.findMany({
       where,
       include: withImages,
-      orderBy: [{ isNew: 'desc' }, { pushedAt: { sort: 'desc', nulls: 'first' } }, { createdAt: 'desc' }],
+      orderBy: [{ isNew: 'desc' }, { pushedAt: { sort: 'desc', nulls: 'first' } }, { sortOrder: 'asc' }, { createdAt: 'desc' }],
     });
   }
 
   async update(id: string, data: UpdateRepo) {
-    if (data.htmlUrl !== undefined || data.homepage !== undefined) await this.requireManual(id, 'Links on GitHub repositories come from GitHub');
+    if (manualOnlyFields.some((f) => data[f] !== undefined)) await this.requireManual(id, 'Links and showcase details can only be set on projects you added');
     try {
       const repo = await this.prisma.githubRepo.update({ where: { id }, data, include: withImages });
       this.revalidate.trigger();
@@ -243,6 +243,13 @@ export class GithubService implements OnApplicationBootstrap {
       featured: r.featured,
       pushedAt: r.pushedAt,
       images: r.images.map((i) => i.id),
+      period: r.period,
+      role: r.role,
+      category: r.category,
+      label: r.label,
+      tagline: r.tagline,
+      workflows: r.workflows,
+      preview: r.preview,
     }));
   }
 }

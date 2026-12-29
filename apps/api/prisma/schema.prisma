@@ -72,6 +72,18 @@ model GithubRepo {
   featured  Boolean @default(false)
   sortOrder Int     @default(0)
 
+  // Showcase details, for projects added by hand
+  period    String?
+  role      String?
+  /// Groups projects under the showcase's filter buttons.
+  category  String?
+  /// Short line above the title, e.g. "Stock & Ledger Sync".
+  label     String?
+  tagline   String?
+  workflows String[]
+  /// Key of an illustrated preview in apps/web, shown until pictures are added.
+  preview   String?
+
   images ProjectImage[]
 
   syncedAt  DateTime @default(now())
@@ -92,6 +104,18 @@ model ProjectImage {
   createdAt DateTime   @default(now())
 
   @@index([projectId, createdAt])
+}
+
+/// One row per browser per day. The id is random and made in the browser: no IP or personal data.
+model Visit {
+  /// YYYY-MM-DD in Addis Ababa
+  day       String
+  visitorId String
+  /// Times the page was opened that day
+  views     Int    @default(1)
+
+  @@id([day, visitorId])
+  @@index([visitorId])
 }
 
 /// A message sent through the contact form.

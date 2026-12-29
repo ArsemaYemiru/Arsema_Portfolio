@@ -5,6 +5,7 @@ import { useState } from "react";
 import { api, refreshCounts, timeAgo, useApi } from "@/lib/admin-api";
 import type { Overview, SyncResult } from "@/lib/types";
 import { useToast } from "@/components/ui/toast";
+import { VisitsCard } from "./visits-card";
 import { Button, Card, ErrorBlock, LoadingBlock, PageHeader, Spinner } from "./ui";
 
 export function useSync(onDone: () => void) {
@@ -78,6 +79,8 @@ export function OverviewView() {
           </Link>
         ))}
       </div>
+
+      <VisitsCard />
 
       <Card className="mt-3 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
