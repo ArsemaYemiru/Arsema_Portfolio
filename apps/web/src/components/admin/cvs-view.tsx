@@ -46,7 +46,7 @@ export function CvsView() {
           <ul className="grid gap-2">
             {cvs.map((cv) => (
               <li key={cv.id}>
-                <Card className={cn("p-4", cv.published && "border-emerald-400/30")}>
+                <Card className={cn("p-4", cv.published && "border-good/30")}>
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                     <div className="min-w-0 flex-1">
                       {renaming === cv.id ? (
@@ -186,7 +186,7 @@ function Uploader({ onUploaded }: { onUploaded: () => void }) {
         <span className="text-sm text-text-3">{file ? formatBytes(file.size) : "PDF only · up to 10 MB"}</span>
       </label>
       {problem && (
-        <p role="alert" className="mt-2 text-sm text-red-300">
+        <p role="alert" className="mt-2 text-sm text-bad">
           {problem}
         </p>
       )}

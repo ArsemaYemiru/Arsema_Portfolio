@@ -24,7 +24,7 @@ export function ContactSection({ cv }: { cv: PublishedCv }) {
           <div className="relative grid gap-10 p-6 sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14 lg:p-14">
             <div className="flex flex-col">
               <p className="label-mono flex items-center gap-3 text-text-3">
-                <span className="text-amber">06</span>
+                <span className="text-amber">05</span>
                 <span className="h-px w-8 bg-line-strong" aria-hidden="true" />
                 Get in touch
               </p>

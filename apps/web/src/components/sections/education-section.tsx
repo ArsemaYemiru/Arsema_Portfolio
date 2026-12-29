@@ -6,7 +6,7 @@ export function EducationSection() {
   return (
     <section id="education" aria-labelledby="education-title" className="border-t border-line bg-recess py-20 md:py-28">
       <Container>
-        <SectionHeading id="education-title" index="05" eyebrow="Education & Languages" title="Foundations." />
+        <SectionHeading id="education-title" index="04" eyebrow="Education & Languages" title="Foundations." />
         <div className="grid gap-3 md:grid-cols-5">
           <article className="lift relative overflow-hidden rounded-[16px] border border-line bg-card p-6 md:col-span-3 md:p-8">
             <p className="font-mono text-xs text-amber">
@@ -18,7 +18,7 @@ export function EducationSection() {
               <PinIcon className="size-4 text-text-3" />
               {education.location}
             </p>
-            <span className="pointer-events-none absolute -right-3 -bottom-8 font-display text-[8rem] leading-none font-extrabold text-white/[0.025]" aria-hidden="true">
+            <span className="pointer-events-none absolute -right-3 -bottom-8 font-display text-[8rem] leading-none font-extrabold text-tint/[0.025]" aria-hidden="true">
               BSc
             </span>
           </article>

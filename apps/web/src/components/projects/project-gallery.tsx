@@ -29,7 +29,7 @@ export function ProjectGallery({ title, images, sizes, className }: { title: str
           className="object-cover object-top transition-transform duration-500 group-hover/shot:scale-[1.03] motion-reduce:transition-none"
         />
         {images.length > 1 && (
-          <span className="absolute right-3 bottom-3 rounded-full bg-black/70 px-2.5 py-1 font-mono text-[0.65rem] text-text" aria-hidden="true">
+          <span className="on-dark absolute right-3 bottom-3 rounded-full bg-black/70 px-2.5 py-1 font-mono text-[0.65rem] text-text" aria-hidden="true">
             {images.length} pictures
           </span>
         )}
@@ -64,7 +64,7 @@ export function PreviewGallery({ title, cropHeight, children }: { title: string;
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label={`View the illustrated preview of ${title} full screen`}
-        className="absolute inset-0 z-10 size-full cursor-zoom-in transition-colors hover:bg-white/[0.04] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-amber"
+        className="absolute inset-0 z-10 size-full cursor-zoom-in transition-colors hover:bg-tint/[0.04] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-amber"
       />
       {open &&
         createPortal(
@@ -127,7 +127,7 @@ function Lightbox({ title, slides, onClose }: { title: string; slides: React.Rea
         e.preventDefault();
         go(index + (e.key === "ArrowRight" ? 1 : -1));
       }}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-black/95 text-text backdrop:bg-black"
+      className="on-dark fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-black/95 text-text backdrop:bg-black"
     >
       <div
         ref={trackRef}

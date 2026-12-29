@@ -103,7 +103,7 @@ export function ProjectSpotlight({ visible, active, onSelect }: Props) {
         {/* details */}
         <div key={`info-${active.id}`} className="relative flex animate-fade-up flex-col p-6 sm:p-8">
           <span
-            className="pointer-events-none absolute top-2 right-5 font-display text-[6.5rem] leading-none font-extrabold text-transparent [-webkit-text-stroke:1px_rgb(255_255_255/0.07)] select-none"
+            className="pointer-events-none absolute top-2 right-5 font-display text-[6.5rem] leading-none font-extrabold text-transparent [-webkit-text-stroke:1px_var(--color-line)] select-none"
             aria-hidden="true"
           >
             {number}

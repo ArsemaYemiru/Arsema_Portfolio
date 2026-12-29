@@ -84,7 +84,7 @@ export function WorkProcess() {
                 onClick={() => pick(i)}
                 className={cn("group min-h-12 pt-2 text-left text-[0.75rem] font-semibold transition-colors", selected ? "text-amber" : i < index ? "text-text-2 hover:text-text" : "text-text-3 hover:text-text")}
               >
-                <span className="mb-2 block h-1 overflow-hidden rounded-full bg-white/10 transition-colors group-hover:bg-white/20" aria-hidden="true">
+                <span className="mb-2 block h-1 overflow-hidden rounded-full bg-tint/10 transition-colors group-hover:bg-tint/20" aria-hidden="true">
                   <span
                     // Remounts when the step or mode changes, so the bar always fills from the start.
                     key={`${selected}-${auto}`}

@@ -90,7 +90,7 @@ export function PublishDialog({ project, onClose, onStored, onPublished }: Dialo
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line p-5">
           {error && (
-            <p role="alert" className="mr-auto text-sm text-red-300">
+            <p role="alert" className="mr-auto text-sm text-bad">
               {error}
             </p>
           )}
@@ -269,7 +269,7 @@ export function ProjectDrawer({ project, onClose, onStored, onSaved }: DialogPro
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line p-5">
           {error && (
-            <p role="alert" className="mr-auto text-sm text-red-300">
+            <p role="alert" className="mr-auto text-sm text-bad">
               {error}
             </p>
           )}

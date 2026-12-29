@@ -126,11 +126,25 @@ export type VisitStats = {
   total: number;
   /** Every page open so far. */
   views: number;
+  /** Latest visits first; one entry per browser per day. */
+  recent: {
+    id: string;
+    views: number;
+    country: string | null;
+    device: string | null;
+    source: string | null;
+    ref: string | null;
+    lastAt: string;
+    returning: boolean;
+  }[];
   /** The last 30 days, oldest first. */
   days: { day: string; visitors: number; views: number }[];
 };
 
 export type HeroPanel = { showPhoto: boolean; showGithubActivity: boolean };
+
+/** Null means the original logo, public/ay.png. */
+export type LogoMeta = { updatedAt: string } | null;
 
 export type PortraitMeta = { alt: string; updatedAt: string } | null;
 

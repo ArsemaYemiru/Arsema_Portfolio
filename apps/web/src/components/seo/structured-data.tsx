@@ -2,7 +2,8 @@ import { education, languages } from "@/data/education";
 import { contact } from "@/data/site";
 import { skillDomains } from "@/data/skills";
 import type { PortfolioData } from "@/lib/api";
-import { logoPath, siteDescription, siteTitle, siteUrl } from "@/lib/seo";
+import { logoSrc } from "@/lib/logo";
+import { siteDescription, siteTitle, siteUrl } from "@/lib/seo";
 
 /** Describes the person and their projects to search engines (schema.org JSON-LD). Only states what the page shows. */
 export function StructuredData({ data }: { data: PortfolioData }) {
@@ -39,7 +40,7 @@ export function StructuredData({ data }: { data: PortfolioData }) {
         "@id": personId,
         name: contact.name,
         url: siteUrl,
-        image: `${siteUrl}${photo ?? logoPath}`,
+        image: `${siteUrl}${photo ?? logoSrc(data.logo)}`,
         jobTitle: data.hero.role,
         description: data.hero.description,
         address: { "@type": "PostalAddress", addressLocality: "Addis Ababa", addressCountry: "ET" },

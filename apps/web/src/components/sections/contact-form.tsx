@@ -99,7 +99,7 @@ export function ContactForm() {
   const field = "w-full rounded-[10px] border bg-recess/80 px-4 py-3 text-[0.95rem] text-text placeholder:text-text-3 transition-colors outline-none focus:border-amber/60 focus:bg-recess";
   const err = (k: keyof Fields) =>
     errors[k] ? (
-      <p id={`${id}-${k}-err`} className="mt-1.5 text-xs text-red-300">
+      <p id={`${id}-${k}-err`} className="mt-1.5 text-xs text-bad">
         {errors[k]}
       </p>
     ) : null;
@@ -114,29 +114,29 @@ export function ContactForm() {
         <label htmlFor={`${id}-name`} className="label-mono mb-2 block text-[0.62rem] text-text-3">
           Name *
         </label>
-        <input id={`${id}-name`} name="name" autoComplete="name" value={fields.name} onChange={set("name")} className={cn(field, errors.name ? "border-red-400/60" : "border-line")} placeholder="Your name" {...aria("name")} />
+        <input id={`${id}-name`} name="name" autoComplete="name" value={fields.name} onChange={set("name")} className={cn(field, errors.name ? "border-bad/60" : "border-line")} placeholder="Your name" {...aria("name")} />
         {err("name")}
       </div>
       <div>
         <label htmlFor={`${id}-email`} className="label-mono mb-2 block text-[0.62rem] text-text-3">
           Email *
         </label>
-        <input id={`${id}-email`} name="email" type="email" autoComplete="email" value={fields.email} onChange={set("email")} className={cn(field, errors.email ? "border-red-400/60" : "border-line")} placeholder="you@company.com" {...aria("email")} />
+        <input id={`${id}-email`} name="email" type="email" autoComplete="email" value={fields.email} onChange={set("email")} className={cn(field, errors.email ? "border-bad/60" : "border-line")} placeholder="you@company.com" {...aria("email")} />
         {err("email")}
       </div>
       <div className="sm:col-span-2">
         <label htmlFor={`${id}-phone`} className="label-mono mb-2 block text-[0.62rem] text-text-3">
           Phone <span className="normal-case tracking-normal">(optional)</span>
         </label>
-        <input id={`${id}-phone`} name="phone" type="tel" autoComplete="tel" value={fields.phone} onChange={set("phone")} className={cn(field, errors.phone ? "border-red-400/60" : "border-line")} placeholder="+251 9xx xxx xxx" {...aria("phone")} />
+        <input id={`${id}-phone`} name="phone" type="tel" autoComplete="tel" value={fields.phone} onChange={set("phone")} className={cn(field, errors.phone ? "border-bad/60" : "border-line")} placeholder="+251 9xx xxx xxx" {...aria("phone")} />
         {err("phone")}
       </div>
       <div className="sm:col-span-2">
         <label htmlFor={`${id}-message`} className="label-mono mb-2 flex justify-between text-[0.62rem] text-text-3">
           <span>Message *</span>
-          <span className={fields.message.length > 4000 ? "text-red-300" : ""}>{fields.message.length}/4000</span>
+          <span className={fields.message.length > 4000 ? "text-bad" : ""}>{fields.message.length}/4000</span>
         </label>
-        <textarea id={`${id}-message`} name="message" rows={5} value={fields.message} onChange={set("message")} className={cn(field, "resize-y", errors.message ? "border-red-400/60" : "border-line")} placeholder="Tell me about your project, role, or idea…" {...aria("message")} />
+        <textarea id={`${id}-message`} name="message" rows={5} value={fields.message} onChange={set("message")} className={cn(field, "resize-y", errors.message ? "border-bad/60" : "border-line")} placeholder="Tell me about your project, role, or idea…" {...aria("message")} />
         {err("message")}
       </div>
       {/* Honeypot: hidden from people and assistive tech; bots fill it in. */}

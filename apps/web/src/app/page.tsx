@@ -6,7 +6,7 @@ import { GithubActivityBand } from "@/components/hero/github-activity";
 import { SummarySection } from "@/components/sections/summary-section";
 import { SkillsSection } from "@/components/sections/skills-section";
 import { ProjectsSection } from "@/components/projects/projects-section";
-import { ExperienceSection } from "@/components/sections/experience-section";
+// import { ExperienceSection } from "@/components/sections/experience-section";
 import { EducationSection } from "@/components/sections/education-section";
 import { ContactSection } from "@/components/sections/contact-section";
 import { Marquee } from "@/components/ui/marquee";
@@ -26,9 +26,8 @@ export default async function Home() {
   // Photo wins the hero when it's on; GitHub activity then moves above the projects.
   const photo = data.heroPanel.showPhoto && data.portrait ? data.portrait : null;
   const activity = data.heroPanel.showGithubActivity ? data.activity : null;
-  const current = data.experience.find((e) => e.current) ?? null;
   const aside: HeroAside = photo
-    ? { kind: "photo", portrait: photo, currentRole: current && { role: current.role, organization: current.organization } }
+    ? { kind: "photo", portrait: photo }
     : activity
       ? { kind: "activity", activity }
       : { kind: "none" };
@@ -38,12 +37,12 @@ export default async function Home() {
       <VisitCounter />
       <a
         href="#main"
-        className="sr-only z-[80] rounded-full bg-amber px-4 py-2 font-semibold text-[#1a1306] focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-[80] rounded-full bg-amber px-4 py-2 font-semibold text-on-amber focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Skip to content
       </a>
       <CursorGlow />
-      <SiteHeader />
+      <SiteHeader logo={data.logo} />
       <main id="main">
         <Hero hero={data.hero} cv={data.cv} aside={aside} />
         <Marquee items={marqueeItems} />
@@ -51,7 +50,9 @@ export default async function Home() {
         <SkillsSection />
         {photo && activity && <GithubActivityBand activity={activity} />}
         <ProjectsSection githubProjects={data.githubProjects} />
-        <ExperienceSection experience={data.experience} />
+        {/* Hidden for now. To bring it back: uncomment this, its import, and its link in data/site.ts,
+            then renumber Education to 05 and Contact to 06. */}
+        {/* <ExperienceSection experience={data.experience} /> */}
         <EducationSection />
         <ContactSection cv={data.cv} />
       </main>

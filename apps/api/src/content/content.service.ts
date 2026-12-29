@@ -61,11 +61,12 @@ export class ContentService implements OnApplicationBootstrap {
 
   /** Everything the public site renders from the database, in one call. */
   async publicContent() {
-    const [hero, summary, heroPanel, portrait, experience] = await Promise.all([
+    const [hero, summary, heroPanel, portrait, logo, experience] = await Promise.all([
       this.read('hero'),
       this.read('summary'),
       this.read('heroPanel'),
       this.portraitMeta(),
+      this.prisma.logo.findUnique({ where: { id: 'logo' }, select: { updatedAt: true } }),
       this.prisma.experience.findMany({
         where: { visible: true },
         select: experienceSelect,
@@ -73,7 +74,7 @@ export class ContentService implements OnApplicationBootstrap {
       }),
     ]);
     // The photo can only show when one exists.
-    return { hero, summary, heroPanel: { ...heroPanel, showPhoto: heroPanel.showPhoto && !!portrait }, portrait, experience };
+    return { hero, summary, heroPanel: { ...heroPanel, showPhoto: heroPanel.showPhoto && !!portrait }, portrait, logo, experience };
   }
 
   async adminContent() {

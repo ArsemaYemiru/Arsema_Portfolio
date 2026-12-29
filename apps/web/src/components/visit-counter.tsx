@@ -16,7 +16,11 @@ export function VisitCounter() {
     fetch("/backend/visits", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ visitorId: id }),
+      body: JSON.stringify({
+        visitorId: id,
+        referrer: document.referrer.slice(0, 2000) || undefined,
+        ref: new URLSearchParams(window.location.search).get("ref")?.slice(0, 200) || undefined,
+      }),
       keepalive: true,
     }).catch(() => {});
   }, []);

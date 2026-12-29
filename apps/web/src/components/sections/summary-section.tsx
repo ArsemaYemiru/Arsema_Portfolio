@@ -23,7 +23,7 @@ export function SummarySection({ summary }: { summary: SummaryContent }) {
 
           <WorkProcess />
 
-          <article className="lift relative overflow-hidden rounded-[16px] border border-amber/20 bg-[#1d1a15] p-6 md:col-span-6 md:p-7 lg:col-span-7">
+          <article className="lift relative overflow-hidden rounded-[16px] border border-amber/20 bg-amber-card p-6 md:col-span-6 md:p-7 lg:col-span-7">
             <span className="font-mono text-xs text-amber">01</span>
             <h3 className="mt-3 font-display text-2xl font-bold">{lead.title}</h3>
             <p className="mt-2 max-w-md text-text-2">{lead.body}</p>

@@ -9,11 +9,11 @@ import type { GithubActivity, HeroContent, PortraitMeta, PublishedCv } from "@/l
 import { cn } from "@/lib/utils";
 import { TechCycler } from "./tech-cycler";
 import { GithubActivityCard } from "./github-activity";
-import { PortraitCard } from "./portrait";
+import { Portrait } from "./portrait";
 
 /** What the right-hand column shows, decided in page.tsx from the admin's hero-panel setting. */
 export type HeroAside =
-  | { kind: "photo"; portrait: NonNullable<PortraitMeta>; currentRole: { role: string; organization: string } | null }
+  | { kind: "photo"; portrait: NonNullable<PortraitMeta> }
   | { kind: "activity"; activity: GithubActivity }
   | { kind: "none" };
 
@@ -69,7 +69,7 @@ export function Hero({ hero, cv, aside }: { hero: HeroContent; cv: PublishedCv; 
 
         {/* RIGHT */}
         <div className="flex flex-col">
-          {aside.kind === "photo" && <PortraitCard portrait={aside.portrait} currentRole={aside.currentRole} />}
+          {aside.kind === "photo" && <Portrait portrait={aside.portrait} />}
           {aside.kind === "activity" && <GithubActivityCard activity={aside.activity} />}
 
           <dl className={cn("grid grid-cols-3 gap-3", aside.kind === "none" ? "lg:my-auto lg:grid-cols-1" : "mt-3")}>

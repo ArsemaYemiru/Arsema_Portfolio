@@ -7,14 +7,14 @@ import { cn } from "@/lib/utils";
 import { ContributionGrid } from "./contribution-grid";
 
 const languageColors: Record<string, string> = {
-  TypeScript: "#FFC880",
-  JavaScript: "#F5A623",
-  Python: "#7BD0FF",
-  HTML: "#38BDF8",
-  CSS: "#A1A1AA",
-  Other: "#52525B",
+  TypeScript: "var(--color-amber)",
+  JavaScript: "var(--color-amber-deep)",
+  Python: "var(--color-sky)",
+  HTML: "var(--color-sky-deep)",
+  CSS: "var(--color-text-2)",
+  Other: "var(--color-text-3)",
 };
-const fallbackColors = ["#FFC880", "#7BD0FF", "#F5A623", "#38BDF8", "#A1A1AA"];
+const fallbackColors = ["var(--color-amber)", "var(--color-sky)", "var(--color-amber-deep)", "var(--color-sky-deep)", "var(--color-text-2)"];
 const colorOf = (name: string, i: number) => languageColors[name] ?? fallbackColors[i % fallbackColors.length];
 
 const username = contact.github.replace(/\/$/, "").split("/").pop() ?? "";
@@ -34,7 +34,7 @@ function LanguageBar({ languages }: { languages: Activity["languages"] }) {
   if (!languages.length) return null;
   return (
     <div>
-      <div className="flex h-2 overflow-hidden rounded-full bg-white/[0.05]" role="img" aria-label={`Languages: ${languages.map((l) => `${l.name} ${Math.round(l.share * 100)}%`).join(", ")}`}>
+      <div className="flex h-2 overflow-hidden rounded-full bg-tint/[0.05]" role="img" aria-label={`Languages: ${languages.map((l) => `${l.name} ${Math.round(l.share * 100)}%`).join(", ")}`}>
         {languages.map((l, i) => (
           <span key={l.name} style={{ width: `${l.share * 100}%`, background: colorOf(l.name, i) }} />
         ))}
@@ -64,8 +64,8 @@ function Header({ activity }: { activity: Activity }) {
         </p>
         <p className="mt-1.5 text-sm text-text-2">contributions in the last year</p>
       </div>
-      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/[0.06] px-2.5 py-1 font-mono text-[0.6rem] tracking-wide text-emerald-300 uppercase">
-        <span className="size-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-good/25 bg-good/[0.06] px-2.5 py-1 font-mono text-[0.6rem] tracking-wide text-good uppercase">
+        <span className="size-1.5 rounded-full bg-good" aria-hidden="true" />
         Live data
       </span>
     </div>

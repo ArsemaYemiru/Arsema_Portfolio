@@ -1,9 +1,9 @@
 import type { ProcessStepId } from "@/data/process";
 
-const AMBER = "#FFC880";
-const SKY = "#7BD0FF";
-const LINE = "rgb(255 255 255 / 0.16)";
-const PANEL = "#1a1b1f";
+const AMBER = "var(--color-amber)";
+const SKY = "var(--color-sky)";
+const LINE = "color-mix(in srgb, var(--color-tint) 18%, transparent)";
+const PANEL = "var(--color-panel)";
 
 const after = (s: number) => ({ animationDelay: `${s}s` });
 /** Strokes with pathLength 1 draw themselves in (see `scene-draw` in globals.css). */
@@ -55,9 +55,9 @@ function Build() {
   const lines = [
     { x: 68, w: 44, c: AMBER },
     { x: 80, w: 92, c: SKY },
-    { x: 80, w: 64, c: "#A1A1AA" },
+    { x: 80, w: 64, c: "var(--color-text-2)" },
     { x: 92, w: 100, c: AMBER },
-    { x: 92, w: 56, c: "#A1A1AA" },
+    { x: 92, w: 56, c: "var(--color-text-2)" },
     { x: 68, w: 28, c: SKY },
   ];
   return (
@@ -72,7 +72,7 @@ function Build() {
       ))}
       <g className="scene-pop" style={after(1.8)}>
         <rect x="206" y="92" width="84" height="30" rx="15" fill={AMBER} />
-        <text x="248" y="111" textAnchor="middle" fill="#1a1306" className="font-display text-[12px] font-bold">
+        <text x="248" y="111" textAnchor="middle" fill="var(--color-on-amber)" className="font-display text-[12px] font-bold">
           It works
         </text>
       </g>
@@ -88,10 +88,10 @@ function Test() {
         <g key={t}>
           <circle cx="86" cy={34 + i * 27} r="8.5" fill="none" stroke={LINE} strokeWidth="1.5" />
           <g className="scene-pop" style={after(0.3 + i * 0.4)}>
-            <circle cx="86" cy={34 + i * 27} r="8.5" fill="#34d399" fillOpacity="0.18" stroke="#34d399" strokeWidth="1.5" />
-            <path d={`M82 ${34 + i * 27}l3 3 5.5-6`} fill="none" stroke="#6ee7b7" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="86" cy={34 + i * 27} r="8.5" fill="var(--color-good)" fillOpacity="0.18" stroke="var(--color-good)" strokeWidth="1.5" />
+            <path d={`M82 ${34 + i * 27}l3 3 5.5-6`} fill="none" stroke="var(--color-good)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </g>
-          <text x="106" y={38 + i * 27} fill="#D4D4D8" className="font-sans text-[12px]">
+          <text x="106" y={38 + i * 27} fill="var(--color-text)" className="font-sans text-[12px]">
             {t}
           </text>
         </g>
@@ -111,18 +111,18 @@ function Launch() {
         [40, 116],
         [286, 122],
       ].map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r="1.8" fill="#fff" fillOpacity="0.5" className="scene-pop" style={after(i * 0.12)} />
+        <circle key={i} cx={x} cy={y} r="1.8" fill="var(--color-text)" fillOpacity="0.5" className="scene-pop" style={after(i * 0.12)} />
       ))}
       <g className="scene-rise">
         <path d="M150 98q10 34 20 0z" fill={AMBER} className="scene-flame" />
         <path d="M160 22c17 14 22 34 18 60l-6 14h-24l-6-14c-4-26 1-46 18-60z" fill={PANEL} stroke={AMBER} strokeWidth="2.2" strokeLinejoin="round" />
-        <circle cx="160" cy="58" r="7.5" fill="rgb(123 208 255 / 0.2)" stroke={SKY} strokeWidth="2" />
+        <circle cx="160" cy="58" r="7.5" fill="color-mix(in srgb, var(--color-sky) 20%, transparent)" stroke={SKY} strokeWidth="2" />
         <path d="M142 74l-14 14 2 14 14-10M178 74l14 14-2 14-14-10" fill={PANEL} stroke={AMBER} strokeWidth="2.2" strokeLinejoin="round" />
       </g>
       <g className="scene-pop" style={after(1.1)}>
-        <rect x="222" y="54" width="62" height="26" rx="13" fill="#10251d" stroke="#34d399" strokeOpacity="0.6" />
-        <circle cx="236" cy="67" r="3.5" fill="#34d399" />
-        <text x="246" y="71" fill="#6ee7b7" className="font-mono text-[11px] font-bold">
+        <rect x="222" y="54" width="62" height="26" rx="13" fill="var(--color-panel)" stroke="var(--color-good)" strokeOpacity="0.6" />
+        <circle cx="236" cy="67" r="3.5" fill="var(--color-good)" />
+        <text x="246" y="71" fill="var(--color-good)" className="font-mono text-[11px] font-bold">
           LIVE
         </text>
       </g>

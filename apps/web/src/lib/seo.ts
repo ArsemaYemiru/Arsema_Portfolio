@@ -8,9 +8,6 @@ const configured = process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTIO
 
 export const siteUrl = new URL(configured || "http://localhost:3000").origin;
 
-/** Served from public/ay.png. */
-export const logoPath = "/ay.png";
-
 export const siteTitle = `${contact.name} — ${contact.role} in Addis Ababa`;
 
 // Kept near 155 characters so search results show it whole.
