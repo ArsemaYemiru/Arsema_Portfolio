@@ -23,6 +23,16 @@ const display = {
   sortOrder: z.number().int().min(-1000).max(1000),
 };
 
+/** Showcase details; only projects added by hand have them. */
+const showcase = {
+  period: nullableText(60),
+  role: nullableText(80),
+  category: nullableText(40),
+  label: nullableText(60),
+  tagline: nullableText(60),
+  workflows: z.array(z.string().trim().min(1).max(300)).max(10),
+};
+
 /** A project added by hand: no GitHub repository behind it. */
 export const createProjectSchema = z.object({
   title: z.string().trim().min(1).max(120),
@@ -33,6 +43,12 @@ export const createProjectSchema = z.object({
   tags: display.tags.default([]),
   featured: display.featured.default(false),
   sortOrder: display.sortOrder.default(0),
+  period: showcase.period.default(null),
+  role: showcase.role.default(null),
+  category: showcase.category.default(null),
+  label: showcase.label.default(null),
+  tagline: showcase.tagline.default(null),
+  workflows: showcase.workflows.default([]),
 });
 export type CreateProject = z.infer<typeof createProjectSchema>;
 
@@ -40,7 +56,8 @@ export const updateRepoSchema = z
   .object({
     ...display,
     title: nullableText(120),
-    // Only for projects added by hand; the sync owns these on GitHub repositories.
+    // The rest is only for projects added by hand; the sync owns the links on GitHub repositories.
+    ...showcase,
     htmlUrl: optionalUrl,
     homepage: optionalUrl,
     isNew: z.literal(false),
@@ -48,3 +65,5 @@ export const updateRepoSchema = z
   .partial()
   .refine((v) => Object.keys(v).length > 0, 'Nothing to update');
 export type UpdateRepo = z.infer<typeof updateRepoSchema>;
+
+export const manualOnlyFields = ['htmlUrl', 'homepage', ...(Object.keys(showcase) as (keyof typeof showcase)[])] as const;

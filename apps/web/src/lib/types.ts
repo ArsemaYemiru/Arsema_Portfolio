@@ -21,7 +21,20 @@ export type ExperienceItem = {
   visible?: boolean;
 };
 
-export type GithubProject = {
+/** Extra details for projects added by hand, shown in the "Selected Projects" showcase. */
+export type ShowcaseDetails = {
+  period: string | null;
+  role: string | null;
+  /** Filter group. */
+  category: string | null;
+  label: string | null;
+  tagline: string | null;
+  workflows: string[];
+  /** Key of an illustrated preview, used until pictures are added. */
+  preview: string | null;
+};
+
+export type GithubProject = ShowcaseDetails & {
   id: string;
   /** "manual" projects were added by hand and may have no repository. */
   source: "github" | "manual";
@@ -45,7 +58,7 @@ export type RepoStatus = "DRAFT" | "PUBLISHED" | "HIDDEN";
 
 export type ProjectImage = { id: string; size: number };
 
-export type AdminRepo = {
+export type AdminRepo = ShowcaseDetails & {
   id: string;
   /** Null for a project added by hand. */
   githubId: number | null;
@@ -103,6 +116,18 @@ export type Overview = {
   messages: { unread: number; total: number };
   cv: { published: { id: string; label: string } | null; total: number };
   lastSync: SyncResult | null;
+};
+
+export type VisitStats = {
+  /** Different visitors in each period, not page opens. */
+  today: number;
+  week: number;
+  month: number;
+  total: number;
+  /** Every page open so far. */
+  views: number;
+  /** The last 30 days, oldest first. */
+  days: { day: string; visitors: number; views: number }[];
 };
 
 export type HeroPanel = { showPhoto: boolean; showGithubActivity: boolean };

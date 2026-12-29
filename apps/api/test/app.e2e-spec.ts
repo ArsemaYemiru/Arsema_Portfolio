@@ -184,8 +184,9 @@ describe('Portfolio API (e2e)', () => {
       const res = await http().post('/admin/repos/sync').set('Cookie', cookie).set('Origin', ORIGIN).expect(200);
       expect(res.body).toMatchObject({ total: 2, added: 2 });
       const repos = await http().get('/admin/repos?status=new').set('Cookie', cookie).expect(200);
-      expect(repos.body).toHaveLength(2);
-      expect(repos.body.every((r: { status: string; isNew: boolean }) => r.status === 'DRAFT' && r.isNew)).toBe(true);
+      const synced = repos.body.filter((r: { githubId: number | null }) => r.githubId !== null);
+      expect(synced).toHaveLength(2);
+      expect(synced.every((r: { status: string; isNew: boolean }) => r.status === 'DRAFT' && r.isNew)).toBe(true);
       await http().get('/projects/github').expect(200, []);
     });
 
@@ -208,7 +209,30 @@ describe('Portfolio API (e2e)', () => {
       expect(pub.body).toHaveLength(1);
       expect(pub.body[0]).toMatchObject({ name: 'alpha', title: 'Alpha Project', summary: 'changed on GitHub' });
       const fresh = await http().get('/admin/repos?status=new').set('Cookie', cookie).expect(200);
-      expect(fresh.body.map((r: { name: string }) => r.name).sort()).toEqual(['beta', 'gamma']);
+      expect(fresh.body.filter((r: { githubId: number | null }) => r.githubId !== null).map((r: { name: string }) => r.name).sort()).toEqual(['beta', 'gamma']);
+    });
+  });
+
+  describe('seeded projects', () => {
+    it('start as drafts, off the site, with their showcase details', async () => {
+      const list = await http().get('/admin/repos').set('Cookie', cookie).expect(200);
+      const seeded = list.body.filter((p: { id: string }) => p.id.startsWith('seed_'));
+      expect(seeded.map((p: { title: string }) => p.title)).toEqual([
+        'Kayon Trading Website',
+        'Inventory Management System',
+        'Project Management System',
+        'Hospital Management System',
+        'Legal Case Management System',
+      ]);
+      expect(seeded.every((p: { status: string; workflows: string[] }) => p.status === 'DRAFT' && p.workflows.length >= 3)).toBe(true);
+      const pub = await http().get('/projects/github').expect(200);
+      expect(pub.body.some((p: { id: string }) => p.id.startsWith('seed_'))).toBe(false);
+    });
+
+    it('appear once published, and take edits', async () => {
+      await http().patch('/admin/repos/seed_kayon').set('Cookie', cookie).set('Origin', ORIGIN).send({ status: 'PUBLISHED', tagline: 'Live', period: '' }).expect(200);
+      const pub = await http().get('/projects/github').expect(200);
+      expect(pub.body[0]).toMatchObject({ id: 'seed_kayon', source: 'manual', homepage: 'https://kayontrading.com', category: 'Commerce & Ops', preview: 'kayon', tagline: 'Live', period: null });
     });
   });
 
@@ -311,6 +335,25 @@ describe('Portfolio API (e2e)', () => {
       expect(off.body.portrait).toBeNull();
       const admin = await http().get('/admin/content').set('Cookie', cookie).expect(200);
       expect(admin.body.heroPanel.showPhoto).toBe(false);
+    });
+  });
+
+  describe('visits', () => {
+    const visit = (id: string, ua = 'Mozilla/5.0 Firefox/140.0') => http().post('/visits').set('User-Agent', ua).send({ visitorId: id });
+    const [a, b] = ['a'.repeat(32), 'b'.repeat(32)];
+
+    it('counts each browser once, ignores bots, and is private to the admin', async () => {
+      await http().get('/admin/visits').expect(401);
+      await visit('nope').expect(400);
+      await visit(a).expect(204);
+      await visit(a).expect(204);
+      await visit(b).expect(204);
+      await visit('c'.repeat(32), 'Mozilla/5.0 (compatible; Googlebot/2.1)').expect(204);
+      const res = await http().get('/admin/visits').set('Cookie', cookie).expect(200);
+      expect(res.body).toMatchObject({ today: 2, week: 2, month: 2, total: 2, views: 3 });
+      expect(res.body.days).toHaveLength(30);
+      expect(res.body.days.at(-1)).toMatchObject({ visitors: 2, views: 3 });
+      expect(res.body.days[0]).toMatchObject({ visitors: 0, views: 0 });
     });
   });
 
