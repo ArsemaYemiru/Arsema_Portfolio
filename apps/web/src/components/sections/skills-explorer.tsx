@@ -43,7 +43,7 @@ export function SkillsExplorer() {
                 onKeyDown={(e) => onKeyDown(e, i)}
                 className={cn(
                   "flex min-h-10 items-center gap-2 rounded-full px-4 text-[0.82rem] font-semibold whitespace-nowrap transition-colors",
-                  selected ? "bg-raised text-text shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]" : "text-text-3 hover:text-text",
+                  selected ? "bg-raised text-text shadow-[inset_0_0_0_1px_var(--color-line)]" : "text-text-3 hover:text-text",
                 )}
               >
                 {t.label}

@@ -56,9 +56,9 @@ export function GithubProjects({ projects }: { projects: GithubProject[] }) {
               {/* repository header strip */}
               <div className="flex items-center gap-2 border-b border-line bg-recess px-4 py-2.5 font-mono text-[0.7rem] text-text-3">
                 <span className="flex gap-1" aria-hidden="true">
-                  <span className="size-2 rounded-full bg-white/10" />
-                  <span className="size-2 rounded-full bg-white/10" />
-                  <span className="size-2 rounded-full bg-white/10" />
+                  <span className="size-2 rounded-full bg-tint/10" />
+                  <span className="size-2 rounded-full bg-tint/10" />
+                  <span className="size-2 rounded-full bg-tint/10" />
                 </span>
                 <span className="truncate">
                   ArsemaYemiru/<span className="text-text-2">{p.name}</span>

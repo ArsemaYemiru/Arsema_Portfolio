@@ -51,7 +51,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               className={
                 toast.tone === "success"
                   ? "grid size-6 place-items-center rounded-full bg-amber/15 text-amber"
-                  : "grid size-6 place-items-center rounded-full bg-red-400/15 text-red-300"
+                  : "grid size-6 place-items-center rounded-full bg-bad/15 text-bad"
               }
             >
               {toast.tone === "success" ? <CheckIcon className="size-3.5" /> : <AlertIcon className="size-3.5" />}

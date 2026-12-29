@@ -2,20 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { contact, navItems } from "@/data/site";
-import { cn, copyToClipboard, scrollToId } from "@/lib/utils";
-import { useMagnetic } from "@/lib/motion";
-import { useToast } from "@/components/ui/toast";
+import type { LogoMeta } from "@/lib/types";
+import { cn, scrollToId } from "@/lib/utils";
 import { Logo } from "@/components/ui/logo";
-import { CloseIcon, GithubIcon, MailIcon, MenuIcon } from "@/components/ui/icons";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { CloseIcon, GithubIcon, MenuIcon } from "@/components/ui/icons";
 
-export function SiteHeader() {
+export function SiteHeader({ logo }: { logo: LogoMeta }) {
   const progressRef = useRef<HTMLDivElement>(null);
-  const hireRef = useRef<HTMLButtonElement>(null);
-  useMagnetic(hireRef, 0.25);
   const [active, setActive] = useState<string>("");
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const toast = useToast();
 
   // Scroll progress (written straight to the DOM to avoid re-rendering on every frame).
   useEffect(() => {
@@ -82,11 +79,6 @@ export function SiteHeader() {
     history.replaceState(null, "", `#${id}`);
   }
 
-  async function hire() {
-    const ok = await copyToClipboard(contact.email);
-    toast(ok ? `Email copied: ${contact.email}` : `Couldn't copy. Email: ${contact.email}`, ok ? "success" : "error");
-  }
-
   return (
     <header
       className={cn(
@@ -96,7 +88,7 @@ export function SiteHeader() {
     >
       <div className="mx-auto flex h-[68px] w-full max-w-[1240px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-10">
         <a href="#top" onClick={(e) => go(e, "top")} className="flex items-center gap-3" aria-label="Arsema Yemiru, back to top">
-          <Logo />
+          <Logo logo={logo} />
           <span className="font-display text-[0.95rem] font-semibold tracking-tight">Arsema Yemiru</span>
         </a>
 
@@ -138,16 +130,7 @@ export function SiteHeader() {
             GitHub
             <span className="sr-only">(opens in a new tab)</span>
           </a>
-          <button
-            ref={hireRef}
-            type="button"
-            onClick={hire}
-            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-amber px-4 text-[0.82rem] font-semibold text-[#1a1306] transition-[background-color,transform] hover:bg-[#ffd59c] active:scale-[0.97]"
-            aria-label={`Hire me: copy email address ${contact.email}`}
-          >
-            <MailIcon className="size-4" />
-            Hire Me
-          </button>
+          <ThemeToggle />
           <button
             type="button"
             className="grid size-10 place-items-center rounded-full border border-line-strong text-text lg:hidden"

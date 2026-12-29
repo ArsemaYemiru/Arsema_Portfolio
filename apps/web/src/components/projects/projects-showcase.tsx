@@ -48,11 +48,11 @@ export function ProjectsShowcase({ projects }: { projects: GithubProject[] }) {
               onClick={() => setFilter(c.id)}
               className={cn(
                 "inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-[0.82rem] font-semibold transition-colors",
-                pressed ? "border-amber bg-amber text-[#1a1306]" : "border-line-strong bg-card text-text-2 hover:text-text",
+                pressed ? "border-amber bg-amber text-on-amber" : "border-line-strong bg-card text-text-2 hover:text-text",
               )}
             >
               {c.label}
-              <span className={cn("font-mono text-[0.7rem]", pressed ? "text-[#1a1306]/70" : "text-text-3")}>({c.count})</span>
+              <span className={cn("font-mono text-[0.7rem]", pressed ? "text-on-amber/70" : "text-text-3")}>({c.count})</span>
             </button>
           );
         })}

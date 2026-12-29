@@ -106,16 +106,27 @@ model ProjectImage {
   @@index([projectId, createdAt])
 }
 
-/// One row per browser per day. The id is random and made in the browser: no IP or personal data.
+/// One row per browser per day. The id is random and made in the browser: no name or IP is stored.
 model Visit {
   /// YYYY-MM-DD in Addis Ababa
   day       String
   visitorId String
   /// Times the page was opened that day
   views     Int    @default(1)
+  /// Two-letter code from Cloudflare
+  country   String?
+  /// e.g. "Phone · Android · Chrome"
+  device    String?
+  /// Site the visitor came from, e.g. "LinkedIn"
+  source    String?
+  /// Name on the personal link they opened (/?ref=name)
+  ref       String?
+  /// Null on visits from before these details were recorded
+  lastAt    DateTime?
 
   @@id([day, visitorId])
   @@index([visitorId])
+  @@index([lastAt])
 }
 
 /// A message sent through the contact form.
@@ -186,5 +197,14 @@ model Portrait {
   size      Int
   data      Bytes
   alt       String   @default("Portrait of Arsema Yemiru")
+  updatedAt DateTime @updatedAt
+}
+
+/// The uploaded logo (at most one row). With no row, the site uses its own public/ay.png.
+model Logo {
+  id        String   @id @default("logo")
+  mimeType  String
+  size      Int
+  data      Bytes
   updatedAt DateTime @updatedAt
 }

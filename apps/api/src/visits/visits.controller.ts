@@ -3,7 +3,11 @@ import { Public } from '@nestjs/authentication';
 import { z } from 'zod';
 import { VisitsService } from './visits.service.js';
 
-const visitSchema = z.object({ visitorId: z.string().regex(/^[0-9a-f]{32}$/) });
+const visitSchema = z.object({
+  visitorId: z.string().regex(/^[0-9a-f]{32}$/),
+  referrer: z.string().max(2000).optional(),
+  ref: z.string().max(200).optional(),
+});
 
 @Controller()
 export class VisitsController {
@@ -12,8 +16,12 @@ export class VisitsController {
   @Public()
   @Post('visits')
   @HttpCode(204)
-  record(@Body({ schema: visitSchema }) body: z.infer<typeof visitSchema>, @Headers('user-agent') userAgent: string | undefined) {
-    return this.visits.record(body.visitorId, userAgent);
+  record(
+    @Body({ schema: visitSchema }) body: z.infer<typeof visitSchema>,
+    @Headers('user-agent') userAgent: string | undefined,
+    @Headers('cf-ipcountry') country: string | undefined,
+  ) {
+    return this.visits.record(body, userAgent, country);
   }
 
   @Get('admin/visits')

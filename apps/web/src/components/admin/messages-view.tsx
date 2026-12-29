@@ -161,7 +161,7 @@ export function MessagesView() {
               <div className="mt-8 flex flex-wrap gap-2 border-t border-line pt-5">
                 <a
                   href={`mailto:${selected.email}?subject=${encodeURIComponent("Re: your message on my portfolio")}`}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-full bg-amber px-4 text-[0.82rem] font-semibold text-[#1a1306] hover:bg-[#ffd59c]"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-full bg-amber px-4 text-[0.82rem] font-semibold text-on-amber hover:bg-amber-hover"
                 >
                   <MailIcon className="size-4" /> Reply by email
                 </a>

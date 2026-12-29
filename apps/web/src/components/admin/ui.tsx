@@ -14,10 +14,10 @@ export const Button = forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<H
         className={cn(
           "inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-[background-color,color,border-color,transform] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50",
           size === "md" ? "min-h-10 px-4 text-[0.82rem]" : "min-h-8 px-3 text-xs",
-          variant === "primary" && "bg-amber text-[#1a1306] hover:bg-[#ffd59c]",
+          variant === "primary" && "bg-amber text-on-amber hover:bg-amber-hover",
           variant === "secondary" && "border border-line-strong bg-card text-text hover:bg-hover",
           variant === "ghost" && "text-text-2 hover:bg-hover hover:text-text",
-          variant === "danger" && "border border-red-400/30 text-red-300 hover:bg-red-400/10",
+          variant === "danger" && "border border-bad/30 text-bad hover:bg-bad/10",
           className,
         )}
         {...props}
@@ -50,8 +50,8 @@ export function Badge({ tone = "default", children, className }: { tone?: "defau
         tone === "default" && "border-line-strong text-text-3",
         tone === "amber" && "border-amber/30 bg-amber/[0.08] text-amber",
         tone === "sky" && "border-sky/30 bg-sky/[0.08] text-sky",
-        tone === "green" && "border-emerald-400/30 bg-emerald-400/[0.08] text-emerald-300",
-        tone === "red" && "border-red-400/30 bg-red-400/[0.08] text-red-300",
+        tone === "green" && "border-good/30 bg-good/[0.08] text-good",
+        tone === "red" && "border-bad/30 bg-bad/[0.08] text-bad",
         className,
       )}
     >
@@ -69,7 +69,7 @@ export function Field({ label, hint, error, children, className }: { label: stri
       </label>
       {children(id)}
       {hint && !error && <p className="mt-1.5 text-xs text-text-3">{hint}</p>}
-      {error && <p className="mt-1.5 text-xs text-red-300">{error}</p>}
+      {error && <p className="mt-1.5 text-xs text-bad">{error}</p>}
     </div>
   );
 }
@@ -91,8 +91,8 @@ export function LoadingBlock({ label = "Loading" }: { label?: string }) {
 
 export function ErrorBlock({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <Card className="flex flex-wrap items-center justify-between gap-4 border-red-400/25 p-5" role="alert">
-      <p className="text-sm text-red-300">{message}</p>
+    <Card className="flex flex-wrap items-center justify-between gap-4 border-bad/25 p-5" role="alert">
+      <p className="text-sm text-bad">{message}</p>
       {onRetry && (
         <Button size="sm" onClick={onRetry}>
           Retry

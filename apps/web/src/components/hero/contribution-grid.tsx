@@ -1,7 +1,7 @@
 import type { ContributionDay } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const levelClass = ["bg-white/[0.05]", "bg-amber/25", "bg-amber/45", "bg-amber/70", "bg-amber"];
+const levelClass = ["bg-tint/[0.05]", "bg-amber/25", "bg-amber/45", "bg-amber/70", "bg-amber"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** GitHub-style levels: 0 for none, then quartiles of the non-zero days. */

@@ -10,6 +10,7 @@ import { GithubModule } from './github/github.module.js';
 import { MessagesModule } from './messages/messages.module.js';
 import { CvModule } from './cv/cv.module.js';
 import { PortraitModule } from './portrait/portrait.module.js';
+import { LogoModule } from './logo/logo.module.js';
 import { ContentModule } from './content/content.module.js';
 import { OverviewModule } from './overview/overview.module.js';
 import { VisitsModule } from './visits/visits.module.js';
@@ -40,6 +41,7 @@ import './auth/auth.types.js';
     MessagesModule,
     CvModule,
     PortraitModule,
+    LogoModule,
     ContentModule,
     OverviewModule,
     VisitsModule,

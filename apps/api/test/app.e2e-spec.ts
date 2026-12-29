@@ -298,6 +298,28 @@ describe('Portfolio API (e2e)', () => {
     });
   });
 
+  describe('logo', () => {
+    it('uses the original until one is uploaded, and again after a reset', async () => {
+      const auth = (r: request.Test) => r.set('Cookie', cookie).set('Origin', ORIGIN);
+      expect((await http().get('/content').expect(200)).body.logo).toBeNull();
+      await http().get('/logo').expect(404);
+      await http().get('/admin/logo').expect(401);
+      await http().put('/admin/logo').set('Origin', ORIGIN).attach('file', PNG, 'logo.png').expect(401);
+
+      await auth(http().put('/admin/logo')).attach('file', Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>'), 'x.svg').expect(400);
+      await auth(http().put('/admin/logo')).attach('file', PNG, 'logo.png').expect(200);
+      const img = await http().get('/logo').expect(200);
+      expect(img.headers['content-type']).toBe('image/png');
+      expect(img.headers['x-content-type-options']).toBe('nosniff');
+      expect((await http().get('/content').expect(200)).body.logo.updatedAt).toBeTruthy();
+      expect((await auth(http().get('/admin/logo')).expect(200)).body.logo).toMatchObject({ mimeType: 'image/png', size: PNG.length });
+
+      await auth(http().delete('/admin/logo')).expect(204);
+      await auth(http().delete('/admin/logo')).expect(204);
+      expect((await http().get('/content').expect(200)).body.logo).toBeNull();
+    });
+  });
+
   describe('hero panel and portrait', () => {
     const putPanel = (body: unknown) => http().put('/admin/content/heroPanel').set('Cookie', cookie).set('Origin', ORIGIN).send(body);
 
@@ -354,6 +376,16 @@ describe('Portfolio API (e2e)', () => {
       expect(res.body.days).toHaveLength(30);
       expect(res.body.days.at(-1)).toMatchObject({ visitors: 2, views: 3 });
       expect(res.body.days[0]).toMatchObject({ visitors: 0, views: 0 });
+    });
+
+    it('records country, device, source and personal link, and keeps the first source', async () => {
+      const id = 'd'.repeat(32);
+      const ua = 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/140.0 Mobile Safari/537.36';
+      const open = (body: object) => http().post('/visits').set('User-Agent', ua).set('CF-IPCountry', 'ET').send({ visitorId: id, ...body }).expect(204);
+      await open({ referrer: 'https://www.linkedin.com/feed/' });
+      await open({ referrer: 'https://github.com/', ref: ' Acme HR ' });
+      const res = await http().get('/admin/visits').set('Cookie', cookie).expect(200);
+      expect(res.body.recent[0]).toMatchObject({ country: 'ET', device: 'Phone · Android · Chrome', source: 'LinkedIn', ref: 'Acme HR', views: 2, returning: false });
     });
   });
 

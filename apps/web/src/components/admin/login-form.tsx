@@ -41,7 +41,7 @@ export function LoginForm() {
         )}
       </Field>
       {error && (
-        <p id="login-error" role="alert" className="rounded-[10px] border border-red-400/25 bg-red-400/[0.06] px-3.5 py-2.5 text-sm text-red-300">
+        <p id="login-error" role="alert" className="rounded-[10px] border border-bad/25 bg-bad/[0.06] px-3.5 py-2.5 text-sm text-bad">
           {error}
         </p>
       )}

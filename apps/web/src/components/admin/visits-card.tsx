@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useApi } from "@/lib/admin-api";
 import type { VisitStats } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { RecentVisits } from "./recent-visits";
 import { Card, ErrorBlock, LoadingBlock } from "./ui";
 
 const formatDay = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
@@ -45,6 +46,7 @@ export function VisitsCard() {
           ) : (
             <DailyChart days={data.days} views={data.views} />
           )}
+          <RecentVisits visits={data.recent ?? []} />
         </>
       )}
     </Card>

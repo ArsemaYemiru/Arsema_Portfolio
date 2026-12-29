@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { experience as staticExperience } from "@/data/experience";
 import { summary as staticSummary } from "@/data/site";
-import type { ExperienceItem, GithubActivity, GithubProject, HeroContent, HeroPanel, PortraitMeta, PublishedCv, SummaryContent } from "./types";
+import type { ExperienceItem, GithubActivity, GithubProject, HeroContent, HeroPanel, LogoMeta, PortraitMeta, PublishedCv, SummaryContent } from "./types";
 
 export const PORTFOLIO_TAG = "portfolio";
 
@@ -33,6 +33,7 @@ export type PortfolioData = {
   cv: PublishedCv;
   heroPanel: HeroPanel;
   portrait: PortraitMeta;
+  logo: LogoMeta;
   /** Null when there is no snapshot yet or the API is down: the hero then shows only the stats. */
   activity: GithubActivity | null;
   /** False when the API could not be reached and static content is shown. */
@@ -68,7 +69,7 @@ export async function getPortfolioData(): Promise<PortfolioData> {
   cacheTag(PORTFOLIO_TAG);
 
   const [content, projects, cv, activity] = await Promise.allSettled([
-    get<{ hero: HeroContent; summary: SummaryContent; heroPanel: HeroPanel; portrait: PortraitMeta; experience: ExperienceItem[] }>("/content"),
+    get<{ hero: HeroContent; summary: SummaryContent; heroPanel: HeroPanel; portrait: PortraitMeta; logo?: LogoMeta; experience: ExperienceItem[] }>("/content"),
     get<GithubProject[]>("/projects/github"),
     get<{ cv: PublishedCv }>("/cv"),
     get<RawActivity | null>("/projects/github/activity"),
@@ -88,6 +89,7 @@ export async function getPortfolioData(): Promise<PortfolioData> {
     cv: cv.status === "fulfilled" ? cv.value.cv : null,
     heroPanel: content.status === "fulfilled" ? content.value.heroPanel : fallbackHeroPanel,
     portrait: content.status === "fulfilled" ? content.value.portrait : null,
+    logo: content.status === "fulfilled" ? (content.value.logo ?? null) : null,
     activity:
       activity.status === "fulfilled" && activity.value?.days.length
         ? { ...activity.value, recent: activity.value.recent.map((r) => ({ ...r, pushedAgo: daysAgo(r.pushedAt) })) }

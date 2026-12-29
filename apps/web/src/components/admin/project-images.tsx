@@ -122,7 +122,7 @@ export function ProjectImagesField({ projectId, images, disabled }: { projectId:
       </label>
       <p className="mt-1.5 text-xs text-text-3">JPEG, PNG or WebP, up to 5 MB each. The first one is the cover.</p>
       {images.problems.length > 0 && (
-        <ul role="alert" className="mt-1.5 text-xs text-red-300">
+        <ul role="alert" className="mt-1.5 text-xs text-bad">
           {images.problems.map((p) => (
             <li key={p}>{p}</li>
           ))}
@@ -134,12 +134,12 @@ export function ProjectImagesField({ projectId, images, disabled }: { projectId:
             <li key={t.key} className="relative aspect-video overflow-hidden rounded-[10px] border border-line bg-recess">
               {/* eslint-disable-next-line @next/next/no-img-element -- local file or signed-in preview */}
               <img src={t.src} alt={`Picture ${i + 1}`} className="size-full object-cover" />
-              {i === 0 && <span className="absolute bottom-1 left-1 rounded-full bg-black/70 px-2 py-0.5 text-[0.62rem] text-amber">Cover</span>}
+              {i === 0 && <span className="on-dark absolute bottom-1 left-1 rounded-full bg-black/70 px-2 py-0.5 text-[0.62rem] text-amber">Cover</span>}
               <button
                 type="button"
                 onClick={t.remove}
                 aria-label={`Remove picture ${i + 1}`}
-                className="absolute top-1 right-1 grid size-7 place-items-center rounded-full bg-black/70 text-text hover:bg-black"
+                className="on-dark absolute top-1 right-1 grid size-7 place-items-center rounded-full bg-black/70 text-text hover:bg-black"
               >
                 <CloseIcon className="size-3.5" />
               </button>
