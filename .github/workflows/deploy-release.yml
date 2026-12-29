@@ -27,7 +27,7 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL }}
         run: |
-          [[ "$SITE_URL" == 'http://169.58.20.118:13004' || "$SITE_URL" =~ ^https://[a-zA-Z0-9.-]+(:[0-9]+)?$ ]] || { echo 'Set SITE_URL to the temporary IP origin or the HTTPS origin (without a path).'; exit 1; }
+          [[ "$SITE_URL" == 'https://arsemayemiru.dev' ]] || { echo 'Set SITE_URL to https://arsemayemiru.dev.'; exit 1; }
       - id: metadata
         run: |
           echo "image_prefix=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
